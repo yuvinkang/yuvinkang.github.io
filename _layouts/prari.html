@@ -20,11 +20,12 @@ layout: default
     </div>
   </header>
 
-  <dl class="facts reveal">
+  <dl class="facts reveal{% if d.award %} has-5{% endif %}">
     <div><dt class="mono">My role</dt><dd>{{ page.role }}</dd></div>
     <div><dt class="mono">Team</dt><dd>Co-founded at Yale with {{ d.team | join: " &amp; " }}</dd></div>
     <div><dt class="mono">Tools</dt><dd>{{ page.tools | join: " · " }}</dd></div>
     <div><dt class="mono">Year</dt><dd>{{ page.year }}</dd></div>
+    {% if d.award %}<div><dt class="mono">Award</dt><dd><a href="{{ d.award.url }}">{{ d.award.text }}</a></dd></div>{% endif %}
   </dl>
 
   <!-- THE IDEA -->
