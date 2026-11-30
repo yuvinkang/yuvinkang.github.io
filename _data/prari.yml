@@ -2,11 +2,16 @@
 # A design showcase: the rover, its CAD, its modules, and the research behind it. Edit freely.
 
 tagline: "Modular field rover for ground-level soil and crop data."
-chips: ["Co-founded at Yale · 2026", "Designed in SolidWorks", "Sobotka Seed Prize proposal"]
+chips: ["Co-founded at Yale · 2026", "Designed in SolidWorks", "2026 Sobotka Seed Prize winner"]
 
 idea: "Fields vary patch by patch, but most get one soil test and one fertilizer plan. Prari is an autonomous rover that drives the rows and measures soil directly, under the canopy where drones cannot see."
 
 team: ["Tony Gao", "Hunter Yang"]
+
+# Award shown in the facts row, with a link to the announcement
+award:
+  text: "2026 Sobotka Seed Prize for Sustainable Ventures, Yale CBEY ($15,000)"
+  url: "https://cbey.yale.edu/our-stories/sobotka-seed-prize-for-sustainable-ventures-the-2026-winners"
 
 # Design highlights shown next to the drag-to-turn renders
 design:

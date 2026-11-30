@@ -51,7 +51,7 @@
   {% for a in p.awards %}
   <li class="row" style="--i: {{ forloop.index }}">
     <p class="mono row-meta">{{ a.date }}</p>
-    <p class="row-plain">{{ a.name }}</p>
+    <p class="row-plain">{{ a.name | markdownify | remove: '<p>' | remove: '</p>' }}</p>
   </li>
   {% endfor %}
 </ul>
