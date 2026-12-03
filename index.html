@@ -11,12 +11,15 @@ layout: default
         {% if site.email != "" %}<a class="btn" href="mailto:{{ site.email }}">Email</a>{% endif %}
         {% if site.linkedin != "" %}<a class="btn" href="{{ site.linkedin }}">LinkedIn</a>{% endif %}
         {% if site.resume != "" %}<a class="btn" href="{{ site.resume | relative_url }}">Résumé</a>{% endif %}
+        {% if site.data.recruiter %}<button type="button" class="btn btn-rec" data-rec-on>Recruiter mode</button>{% endif %}
       </div>
       <div class="hero-scene block">{% include scenes/hero.html %}</div>
     </div>
     <div class="hero-wheel block">{% include ferris.html %}</div>
   </div>
 </section>
+
+{% if site.data.recruiter %}{% include recruiter.html %}{% endif %}
 
 {% for item in site.data.navigation %}
 <section class="section reveal" id="{{ item.id }}">

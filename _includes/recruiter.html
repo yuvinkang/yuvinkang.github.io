@@ -1,0 +1,100 @@
+{%- comment -%}
+Recruiter mode: the condensed view. Hidden until the hero button turns it on
+(site.js adds .rec-on to <body> and sets #recruiter on the URL, so the short
+version is linkable). Content is _data/recruiter.yml.
+{%- endcomment -%}
+{% assign R = site.data.recruiter %}
+<section class="rec" id="recruiter" aria-label="Condensed profile">
+
+  <header class="rec-top">
+    <div>
+      <p class="mono rec-flag">Recruiter mode · the short version</p>
+      <h1 class="rec-name">{{ site.name }}</h1>
+      <p class="rec-pitch">{{ R.pitch }}</p>
+    </div>
+    <div class="rec-contact">
+      {% if site.email != "" %}<a class="btn btn-solid" href="mailto:{{ site.email }}">Email</a>{% endif %}
+      {% if site.linkedin != "" %}<a class="btn" href="{{ site.linkedin }}">LinkedIn</a>{% endif %}
+      {% if site.resume != "" %}<a class="btn" href="{{ site.resume | relative_url }}">Résumé ↓</a>{% endif %}
+      <button type="button" class="btn rec-exit" data-rec-off>Full site →</button>
+    </div>
+  </header>
+
+  <dl class="rec-facts">
+    {% for f in R.facts %}
+    <div><dt class="mono">{{ f.label }}</dt><dd>{{ f.value }}</dd></div>
+    {% endfor %}
+  </dl>
+
+  <ul class="rec-numbers">
+    {% for n in R.numbers %}
+    <li style="--i: {{ forloop.index }}"><span class="rec-num">{{ n.value }}</span><span class="rec-num-l">{{ n.label }}</span></li>
+    {% endfor %}
+  </ul>
+
+  <div class="rec-body" data-rec-filter>
+    <div class="rec-bar">
+      <p class="label">Evidence</p>
+      <div class="rec-tabs">
+        {% for f in R.filters %}
+        <button type="button" class="rec-tab{% if f.key == 'all' %} on{% endif %}" data-rec-tab="{{ f.key }}">{{ f.label }}</button>
+        {% endfor %}
+      </div>
+      <p class="mono rec-count"><span data-rec-count>{{ R.evidence | size }}</span> shown</p>
+    </div>
+
+    <ol class="rec-list">
+      {% for e in R.evidence %}
+      <li class="rec-item" data-rec-area="{{ e.area }}" style="--i: {{ forloop.index }}">
+        <button type="button" class="rec-row" data-rec-open aria-expanded="false">
+          <span class="rec-when mono">{{ e.when }}</span>
+          <span class="rec-main">
+            <span class="rec-what">{{ e.what }}</span>
+            <span class="rec-where mono">{{ e.where }}</span>
+            <span class="rec-head">{{ e.headline | markdownify | remove: '<p>' | remove: '</p>' }}</span>
+          </span>
+          <span class="rec-chev" aria-hidden="true">+</span>
+        </button>
+        <div class="rec-more">
+          <div class="rec-more-in">
+            <ul class="bullets bullets-sm">
+              {% for d in e.detail %}<li>{{ d | markdownify | remove: '<p>' | remove: '</p>' }}</li>{% endfor %}
+            </ul>
+            {% if e.link and e.link != "" %}<a class="rec-link mono" href="{{ e.link | relative_url }}">Full write-up →</a>{% endif %}
+          </div>
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+    <p class="rec-empty mono" data-rec-empty hidden>Nothing in that area.</p>
+  </div>
+
+  <div class="rec-grid">
+    <div>
+      <p class="label">Skills</p>
+      {% for s in R.skills %}
+      <div class="rec-skill">
+        <p class="mono rec-skill-g">{{ s.group }}</p>
+        <div class="skill-chips">{% for i in s.items %}<span class="skill-chip">{{ i }}</span>{% endfor %}</div>
+      </div>
+      {% endfor %}
+    </div>
+    <div>
+      <p class="label">Education</p>
+      <ul class="rec-plain">
+        {% for e in R.education %}
+        <li><span class="rec-school">{{ e.school }}</span><span class="mono rec-when2">{{ e.when }}</span><span class="rec-det">{{ e.detail }}</span></li>
+        {% endfor %}
+      </ul>
+      <p class="label label-gap">Awards</p>
+      <ul class="rec-plain rec-awards">
+        {% for a in R.awards %}<li>{{ a }}</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <footer class="rec-foot">
+    <p class="mono">Everything here is on the full site in more detail.</p>
+    <button type="button" class="btn" data-rec-off>Full site →</button>
+  </footer>
+</section>

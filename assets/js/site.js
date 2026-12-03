@@ -585,6 +585,70 @@
     set(0);
   });
 
+  // 4i. Recruiter mode. The condensed view lives in the page already; the
+  //     button swaps which half of the page is shown and puts #recruiter on
+  //     the URL, so the short version can be linked straight to.
+  var rec = document.getElementById('recruiter');
+  if (rec) {
+    function setRec(on, push) {
+      document.body.classList.toggle('rec-on', on);
+      if (push) {
+        var url = location.pathname + location.search + (on ? '#recruiter' : '');
+        history.replaceState(null, '', url);
+      }
+      window.scrollTo({ top: 0, behavior: push ? 'smooth' : 'auto' });
+      if (on) { var h = rec.querySelector('.rec-name'); if (h) h.setAttribute('tabindex', '-1'), h.focus({ preventScroll: true }); }
+    }
+    document.querySelectorAll('[data-rec-on]').forEach(function (b) {
+      b.addEventListener('click', function () { setRec(true, true); });
+    });
+    document.querySelectorAll('[data-rec-off]').forEach(function (b) {
+      b.addEventListener('click', function () { setRec(false, true); });
+    });
+    if (location.hash === '#recruiter') setRec(true, false);
+    window.addEventListener('hashchange', function () {
+      setRec(location.hash === '#recruiter', false);
+    });
+
+    // expand one piece of evidence at a time
+    rec.querySelectorAll('[data-rec-open]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var item = btn.closest('.rec-item');
+        var open = item.classList.contains('open');
+        rec.querySelectorAll('.rec-item.open').forEach(function (o) {
+          o.classList.remove('open');
+          o.querySelector('[data-rec-open]').setAttribute('aria-expanded', 'false');
+        });
+        if (!open) {
+          item.classList.add('open');
+          btn.setAttribute('aria-expanded', 'true');
+        }
+      });
+    });
+
+    // filter by area
+    var tabs = rec.querySelectorAll('[data-rec-tab]');
+    var items = rec.querySelectorAll('.rec-item');
+    var countEl = rec.querySelector('[data-rec-count]');
+    var emptyEl = rec.querySelector('[data-rec-empty]');
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () {
+        var key = t.dataset.recTab, n = 0;
+        tabs.forEach(function (o) { o.classList.toggle('on', o === t); });
+        items.forEach(function (it) {
+          var show = key === 'all' || it.dataset.recArea === key;
+          it.hidden = !show;
+          if (show) n++; else {
+            it.classList.remove('open');
+            it.querySelector('[data-rec-open]').setAttribute('aria-expanded', 'false');
+          }
+        });
+        if (countEl) countEl.textContent = n;
+        if (emptyEl) emptyEl.hidden = n > 0;
+      });
+    });
+  }
+
   // 5. Lightbox for wheel photos
   var box = document.querySelector('.lightbox');
   function openLightbox(g) {
