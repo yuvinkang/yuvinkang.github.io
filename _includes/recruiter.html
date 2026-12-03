@@ -26,6 +26,10 @@ version is linkable). Content is _data/recruiter.yml.
     {% endfor %}
   </dl>
 
+  {% if R.interests and R.interests != "" %}
+  <p class="rec-interests">{{ R.interests }}</p>
+  {% endif %}
+
   <ul class="rec-numbers">
     {% for n in R.numbers %}
     <li style="--i: {{ forloop.index }}"><span class="rec-num">{{ n.value }}</span><span class="rec-num-l">{{ n.label }}</span></li>

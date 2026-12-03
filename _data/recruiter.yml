@@ -24,6 +24,9 @@ facts:
   - label: "Based in"
     value: "New Haven, CT"
 
+# One short paragraph under the facts: what connects the fields.
+interests: "Medicine and product design pull me the same way, and so do the sciences under them — agriculture, plant biology, biomedical engineering, and the instruments each one needs. What ties them together is optimization: finding the condition, the mechanism or the material that makes something work better than it did, whether that is a gene gun, a transfer chair or a soil probe. I want to point that at medicine and a society that can keep going — rooted in what already works in nature rather than replacing it."
+
 # Headline numbers. Keep this to four — it is a glance, not a report.
 numbers:
   - value: "$15k"
@@ -33,7 +36,7 @@ numbers:
   - value: "2,000+"
     label: "units manufactured"
   - value: "31"
-    label: "bombardments analysed"
+    label: "bombardments analyzed"
 
 filters:
   - key: all
@@ -61,7 +64,7 @@ evidence:
     what: "First author"
     where: "Ng Lab, University College Dublin"
     when: "May 2025 – Aug 2026"
-    headline: "Optimised gene-gun transformation of *Allium cepa*, and tested whether the effect was real."
+    headline: "Optimized gene-gun transformation of *Allium cepa*, and tested whether the effect was real."
     link: /projects/biolistic-optimization/
     detail:
       - "**31 bombardments**; Mann-Whitney U = 89.0, **p = 0.269** — no significant distance effect at 1,100 psi."

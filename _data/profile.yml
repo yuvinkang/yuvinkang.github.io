@@ -3,7 +3,7 @@
 # The bio is a list of blocks. Each block is one idea, laid out beside its own
 # panel; blocks alternate sides down the page.
 #   text:  Markdown. **bold**, *italics*, [links](https://...) all work.
-#          For a coloured term use <b class="t-NAME">…</b> — the names are
+#          For a colored term use <b class="t-NAME">…</b> — the names are
 #          delivery (teal), design (gold), research (violet), bio (green).
 #   lead:  true to set this block in the larger opening type.
 #   aside: what goes in the panel beside it —
@@ -42,7 +42,7 @@ bio:
   - aside: galantamine
     side: right
     text: |
-      Intellectually, I love thinking about <b class="t-bio">evolutionary biology</b> — how crazy it is for us to be here, how genes converge and self-select, how cellular machinery this advanced could evolve. More importantly, these concepts inform how we think about present-day society, medicine, and collective subconcious. One of my favourite facts: we crave sugars and carbs today because those resources were seasonally scarce in our ancestral environment.
+      Intellectually, I love thinking about <b class="t-bio">evolutionary biology</b> — how crazy it is for us to be here, how genes converge and self-select, how cellular machinery this advanced could evolve. More importantly, these concepts inform how we think about present-day society, medicine, and collective subconcious. One of my favorite facts: we crave sugars and carbs today because those resources were seasonally scarce in our ancestral environment.
 
       I hope to innovate in **biomedical engineering** across <b class="t-delivery">drug delivery</b>, <b class="t-design">product design</b> and <b class="t-research">research technology</b>, and I envision a future of medicine based in nature. In the **Ng Lab** I worked on bringing <b class="t-bio">galantamine</b>, a moderate Alzheimer's therapeutic, into viable cell-culture manufacturing — Galantamine is produced naturally in daffodil glandular trichomes, just one example of how nature holds our therapeutic secrets, just waiting to be discovered!
 
