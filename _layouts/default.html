@@ -8,29 +8,35 @@
   <script>document.documentElement.classList.add('js')</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   <link rel="stylesheet" href="{{ '/assets/css/scenes.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 </head>
-<body>
-  {% include ambient.html %}
-  {% include sidenav.html %}
+<body class="bp">
+  <svg class="bp-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+    <pattern id="hx" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" class="hx-line"/></pattern>
+    <pattern id="ea" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" class="hx-line"/><line x1="4.5" y1="0" x2="4.5" y2="9" class="hx-line hx-faint"/></pattern>
+  </defs></svg>
+
+  <header class="bp-top">
+    <div class="bp-zones" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
+    <nav class="bp-nav" aria-label="Drawing set">
+      <a class="bp-mark" href="{{ '/' | relative_url }}">YK</a>
+      {% for s in site.data.sheets %}<a href="{{ '/' | relative_url }}#{% if s.id == 'cover' %}top{% else %}{{ s.id }}{% endif %}" data-nav="{% if s.id == 'cover' %}top{% else %}{{ s.id }}{% endif %}">{{ forloop.index | prepend: '0' }} {{ s.nav }}</a>{% endfor %}
+      <a href="{{ '/blog/' | relative_url }}">Blog</a>
+    </nav>
+  </header>
 
   <main>
     {{ content }}
   </main>
 
-  <footer class="site-footer">
-    <div class="footer-pizza" title="Pizza: favorite food, no contest.">
-      {% include scenes/pizza.html %}
-      <p class="mono pizza-cap">refueling · favorite food: pizza</p>
-    </div>
-    <div class="footer-dangle">{% include scenes/dangler.html %}</div>
-    <div class="footer-row">
-      {% include links.html %}
-      <p class="copyright">© {{ 'now' | date: '%Y' }} {{ site.name }} · <a href="#top">back to top ↑</a></p>
-    </div>
+  <footer class="bp-foot">
+    {% include links.html %}
+    <p class="bp-copy">© {{ 'now' | date: '%Y' }} {{ site.name }} · drawn on a grid of 20 · <a href="#top">back to top ↑</a></p>
   </footer>
+
+  {% include drafting.html %}
 
   <script src="{{ '/assets/js/site.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 </body>
