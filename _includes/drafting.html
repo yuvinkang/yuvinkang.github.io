@@ -1,0 +1,21 @@
+{%- comment -%}
+Drafting tools: a toolbar fixed to the corner of every page. Visitors can
+draw dimensioned lines, freehand sketch or measure on top of the page.
+Their marks stay on their own screen only. Behavior is in assets/js/site.js (section 8).
+{%- endcomment -%}
+<svg class="draft-layer" data-draft-layer aria-hidden="true"></svg>
+<div class="draft-bar" data-draft-bar role="toolbar" aria-label="Drafting tools">
+  <button type="button" class="draft-tool" data-tool="none" aria-pressed="true" title="Browse (Esc)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 1.5L10 19z"/></svg><span>Browse</span></button>
+  <button type="button" class="draft-tool" data-tool="line" aria-pressed="false" title="Dimension line (L) · hold Shift to snap to 15°">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L20 4M4 20l1-5M4 20l5-1M20 4l-5 1M20 4l-1 5"/></svg><span>Line</span></button>
+  <button type="button" class="draft-tool" data-tool="pencil" aria-pressed="false" title="Pencil (P)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3"/></svg><span>Pencil</span></button>
+  <button type="button" class="draft-tool" data-tool="circle" aria-pressed="false" title="Circle with diameter (C)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M6 18L18 6"/></svg><span>Circle</span></button>
+  <button type="button" class="draft-tool" data-draft-undo title="Undo (Ctrl+Z)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7L4 12l5 5M4 12h11a5 5 0 010 10"/></svg><span>Undo</span></button>
+  <button type="button" class="draft-tool" data-draft-clear title="Clear all marks">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg><span>Clear</span></button>
+  <span class="draft-read" data-draft-read aria-live="off">X 0.0 · Y 0.0 mm</span>
+</div>

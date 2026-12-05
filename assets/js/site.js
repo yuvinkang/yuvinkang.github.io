@@ -2,7 +2,7 @@
 (function () {
   var reveals = document.querySelectorAll('.reveal');
   var tabs = document.querySelectorAll('.tab[data-target]');
-  var sections = document.querySelectorAll('.section[id]');
+  var sections = document.querySelectorAll('.section[id], .bp-sheet[id]');
   var nav = document.querySelector('.sidenav');
   var hero = document.querySelector('.hero-inner');
   var IO = 'IntersectionObserver' in window;
@@ -810,4 +810,386 @@
     }
     requestAnimationFrame(step);
   })();
+})();
+
+// ═════════════════════════════════════════════════════════════
+// 8. Blueprint drawing set (home page) and drafting tools (every page)
+// ═════════════════════════════════════════════════════════════
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  function press(group, btn) { group.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); }); }
+
+  // 8a. Parts lists: hover a part (in the list or the drawing) to light it up; click to pin.
+  $$('[data-sheet]').forEach(function (sheet) {
+    var callout = $('[data-callout]', sheet), pinned = null;
+    var buttons = $$('.bp-part', sheet);
+    function show(key) {
+      $$('.pt[data-part]', sheet).forEach(function (g) { g.classList.toggle('on', g.getAttribute('data-part') === key); });
+      buttons.forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-part') === key); b.setAttribute('aria-pressed', b.getAttribute('data-part') === pinned ? 'true' : 'false'); });
+      if (!callout) return;
+      var b = key && buttons.filter(function (x) { return x.getAttribute('data-part') === key; })[0];
+      var n = b ? buttons.indexOf(b) + 1 : 0;
+      $('.bp-callout-t', callout).textContent = b ? (n < 10 ? '0' : '') + n + ' · ' + b.getAttribute('data-name') : callout.getAttribute('data-t');
+      $('.bp-callout-s', callout).textContent = b ? b.getAttribute('data-spec') : callout.getAttribute('data-s');
+    }
+    sheet.pin = function (key) { pinned = key; show(key); };
+    buttons.forEach(function (b) {
+      var k = b.getAttribute('data-part');
+      b.addEventListener('mouseenter', function () { show(k); });
+      b.addEventListener('focus', function () { show(k); });
+      b.addEventListener('mouseleave', function () { show(pinned); });
+      b.addEventListener('blur', function () { show(pinned); });
+      b.addEventListener('click', function () { pinned = pinned === k ? null : k; show(pinned || k); });
+    });
+    $$('.pt[data-part]', sheet).forEach(function (g) {
+      var k = g.getAttribute('data-part');
+      g.addEventListener('mouseenter', function () { show(k); });
+      g.addEventListener('mouseleave', function () { show(pinned); });
+      g.addEventListener('click', function () { pinned = pinned === k ? null : k; show(pinned || k); });
+    });
+  });
+  function pin(el, key) { var s = el.closest('[data-sheet]'); if (s && s.pin) s.pin(key); }
+
+  // 8b. Sheet controls. Each [data-ctl] button drives one part of its drawing.
+  function ctl(name) { return $$('[data-ctl="' + name + '"]'); }
+  // cover: 2D drawing / 3D model
+  var viewBtns = ctl('view');
+  viewBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      press(viewBtns, b);
+      $$('[data-view]').forEach(function (v) { v.hidden = v.getAttribute('data-view') !== b.getAttribute('data-v'); });
+      if (b.getAttribute('data-v') === '3d') cad.forEach(function (c) { c.resize(); });
+    });
+  });
+  // cover: side-bay module
+  var modBtns = ctl('rv-mod');
+  modBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      press(modBtns, b);
+      var t = $('#rv-mod'); if (t) t.textContent = b.getAttribute('data-v');
+      cad.forEach(function (c) { c.state.mod = b.getAttribute('data-v'); c.draw(); });
+      pin(b, 'bay');
+    });
+  });
+  // cover: soil probe
+  ctl('rv-probe').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var on = b.getAttribute('aria-pressed') !== 'true', y2 = on ? 504 : 432;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.textContent = on ? 'Retract probe' : 'Deploy probe';
+      var rod = $('#rv-rod'), tip = $('#rv-tip'), dep = $('#rv-depth');
+      if (rod) rod.setAttribute('height', y2 - 400);
+      if (tip) tip.setAttribute('points', '365,' + y2 + ' 371,' + y2 + ' 368,' + (y2 + 10));
+      if (dep) dep.style.display = on ? '' : 'none';
+      cad.forEach(function (c) { c.state.probe = on; c.draw(); });
+      pin(b, 'probe');
+    });
+  });
+  // profile: section / exterior
+  var brBtns = ctl('br-view');
+  brBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      press(brBtns, b);
+      var s = $('[data-br]'); if (s) s.classList.toggle('is-ext', b.getAttribute('data-v') === 'ext');
+    });
+  });
+  // research: rupture disk, target shelf, scaffold side
+  var gg = { psi: 1100, shelf: 1, apical: true };
+  function wav(y, dy) { var p = []; for (var i = 0; i < 23; i++) p.push((590 + i * 5) + ',' + (y + (i % 2 ? dy : 0))); return p.join(' '); }
+  function drawGG() {
+    if (!$('[data-gg]')) return;
+    var sy = [238, 316, 394, 472][gg.shelf], ty = sy - 5, a = (-225 + gg.psi / 2000 * 270) * Math.PI / 180;
+    var set = function (id, k, v) { var e = $('#' + id); if (e) e.setAttribute(k, v); };
+    set('gg-needle', 'x2', (470 + 17 * Math.cos(a)).toFixed(1)); set('gg-needle', 'y2', (62 + 17 * Math.sin(a)).toFixed(1));
+    $('#gg-disk').textContent = gg.psi.toLocaleString('en-US') + ' PSI DISK';
+    set('gg-target', 'transform', 'translate(0 ' + sy + ')');
+    set('gg-cone', 'points', '200,' + ty + ' 240,164 280,' + ty);
+    set('gg-dext', 'transform', 'translate(0 ' + ty + ')');
+    set('gg-dline', 'y2', ty);
+    set('gg-darrow', 'points', '332,' + ty + ' 329.7,' + (ty - 7) + ' 334.3,' + (ty - 7));
+    set('gg-dtxt', 'y', ((160 + ty) / 2 + 4).toFixed(1));
+    $('#gg-dtxt').textContent = 'd = ' + [3, 6, 9, 12][gg.shelf] + ' CM';
+    var L = gg.psi === 1100
+      ? ['1,100 PSI · TARGET DISTANCE EFFECT N.S.', 'MANN-WHITNEY U = 89.0 · p = 0.269', 'MEDIANS 7.5 VS 4.0', 'CV > 120 % IN BOTH GROUPS']
+      : ['1,350 PSI · COMPARISON p = 0.053', 'MEDIANS NOT REPORTED AT 1,350 PSI', 'SWITCH TO 1,100 PSI FOR MEDIANS', 'CV > 120 % IN BOTH GROUPS'];
+    L.forEach(function (t, i) { var e = $('#gg-l' + (i + 1)); if (e) e.textContent = t; });
+    set('gg-ap', 'points', gg.apical ? '590,452 700,452' : '590,474 700,474');
+    set('gg-b1', 'points', gg.apical ? wav(470, -3) : wav(456, 3));
+    set('gg-b2', 'points', gg.apical ? wav(465, -3) : wav(461, 3));
+    $('#gg-side').textContent = gg.apical ? 'APICAL SIDE UP' : 'BASAL SIDE UP';
+  }
+  var psiBtns = ctl('gg-psi'), shelfBtns = ctl('gg-shelf');
+  psiBtns.forEach(function (b) { b.addEventListener('click', function () { press(psiBtns, b); gg.psi = +b.getAttribute('data-v'); drawGG(); pin(b, 'disk'); }); });
+  shelfBtns.forEach(function (b) { b.addEventListener('click', function () { press(shelfBtns, b); gg.shelf = +b.getAttribute('data-v'); drawGG(); pin(b, 'target'); }); });
+  ctl('gg-flip').forEach(function (b) {
+    b.addEventListener('click', function () {
+      gg.apical = !gg.apical; b.setAttribute('aria-pressed', gg.apical ? 'false' : 'true');
+      b.textContent = gg.apical ? 'Flip: basal side up' : 'Flip: apical side up'; drawGG(); pin(b, 'ecm');
+    });
+  });
+  drawGG();
+  // experience: exploded / assembled electrode
+  var elBtns = ctl('el-view');
+  elBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      press(elBtns, b);
+      var ex = b.getAttribute('data-v') === 'ex';
+      $$('[data-el] [data-off]').forEach(function (g) { g.setAttribute('transform', 'translate(0 ' + (ex ? 0 : g.getAttribute('data-off')) + ')'); });
+      var a = $('#el-assy'); if (a) a.style.display = ex ? '' : 'none';
+      var svgEl = $('[data-el]'); if (svgEl) svgEl.classList.toggle('is-as', !ex);
+      var l = $('#el-lab'); if (l) l.textContent = (ex ? 'EXPLODED' : 'ASSEMBLED') + ' SECTION  ·  SCALE NTS';
+    });
+  });
+  // projects: carriage travel, leg support, dispenser lever
+  ctl('ch-travel').forEach(function (r) {
+    r.addEventListener('input', function () {
+      var x = +r.value, car = $('#ch-car');
+      if (car) car.setAttribute('transform', 'translate(' + (x * 0.3).toFixed(1) + ' 0)');
+      $$('#ch-x, [data-ch-x]').forEach(function (e) { e.textContent = x; });
+      pin(r, 'drive');
+    });
+  });
+  ctl('ch-leg').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var up = b.getAttribute('aria-pressed') !== 'true', g = $('#ch-leg');
+      b.setAttribute('aria-pressed', up ? 'true' : 'false');
+      b.textContent = up ? 'Leg support raised' : 'Leg support lowered';
+      if (g) g.setAttribute('transform', 'rotate(' + (up ? -84 : -14) + ' ' + g.getAttribute('data-px') + ' ' + g.getAttribute('data-py') + ')');
+      pin(b, 'legrest');
+    });
+  });
+  var day = 1;
+  ctl('dp-press').forEach(function (b) {
+    b.addEventListener('click', function () {
+      day = day % 28 + 1;
+      $$('.dp-rot').forEach(function (g) { g.setAttribute('transform', 'rotate(' + ((day - 1) * 360 / 28).toFixed(2) + ' ' + g.getAttribute('data-cx') + ' ' + g.getAttribute('data-cy') + ')'); });
+      var d = $('#dp-day'); if (d) d.textContent = 'DAY ' + day;
+      var s = $('#dp-step'); if (s) s.textContent = 'STEP ' + Math.ceil(day / 7) + ' OF 4';
+      pin(b, 'carousel');
+    });
+  });
+  // personal: pluck a string (sound only on click)
+  var ac;
+  function pluck(n, hz) {
+    try {
+      var A = window.AudioContext || window.webkitAudioContext; ac = ac || new A();
+      var t = ac.currentTime, o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter();
+      o.type = 'triangle'; o.frequency.value = hz; o2.type = 'sine'; o2.frequency.value = hz * 2;
+      lp.type = 'lowpass'; lp.frequency.value = 900;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.8);
+      o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(ac.destination); o.start(t); o2.start(t); o.stop(t + 1.9); o2.stop(t + 1.9);
+    } catch (e) {}
+    $$('.bs-str').forEach(function (s) { s.classList.toggle('on', s.getAttribute('data-n') === n); });
+    $$('button[data-pluck]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-pluck') === n ? 'true' : 'false'); });
+  }
+  $$('[data-pluck]').forEach(function (el) {
+    el.addEventListener('click', function () { pluck(el.getAttribute('data-pluck'), +el.getAttribute('data-hz')); pin(el, 'strings'); });
+  });
+
+  // 8c. Top bar: underline the sheet that's on screen.
+  var navLinks = $$('.bp-nav [data-nav]');
+  if (navLinks.length && 'IntersectionObserver' in window) {
+    var spy = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) navLinks.forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-nav') === e.target.id); }); });
+    }, { rootMargin: '-40% 0px -55% 0px' });
+    $$('.bp-sheet[id]').forEach(function (s) { spy.observe(s); });
+  }
+
+  // 8d. Rotatable 3D wireframe of the rover (mm, z up). Drag to turn it; it keeps spinning a little, then settles.
+  var cad = [];
+  function circle(cx, cy, cz, r, axis, n) {
+    var p = [];
+    for (var i = 0; i <= n; i++) {
+      var a = i / n * Math.PI * 2, c = Math.cos(a) * r, s = Math.sin(a) * r;
+      p.push(axis === 'y' ? [cx + c, cy, cz + s] : [cx + c, cy + s, cz]);
+    }
+    return p;
+  }
+  function box(x0, x1, y0, y1, z0, z1, segs) {
+    var v = [[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];
+    [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]].forEach(function (e) { segs.push([v[e[0]], v[e[1]]]); });
+  }
+  function poly(p, segs) { for (var i = 1; i < p.length; i++) segs.push([p[i - 1], p[i]]); }
+  function rover(st) {
+    var S = [], k = 'hi';
+    var body = [[-590,-250],[520,-250],[590,-250],[590,250],[520,250],[-590,250]];
+    // chassis with a chamfered nose
+    [[-250],[250]].forEach(function (y) {
+      y = y[0]; poly([[-590,y,380],[590,y,380],[590,y,520],[520,y,580],[-590,y,580],[-590,y,380]], S);
+    });
+    [[-590,380],[590,380],[590,520],[520,580],[-590,580]].forEach(function (p) { S.push([[p[0],-250,p[1]],[p[0],250,p[1]]]); });
+    poly([[-590,-250,560],[520,-250,560]], S); poly([[-590,250,560],[520,250,560]], S);
+    // wheels
+    [-430, 430].forEach(function (x) {
+      [-350, 350].forEach(function (y) {
+        var a = circle(x, y - 65, 210, 210, 'y', 28), b = circle(x, y + 65, 210, 210, 'y', 28);
+        poly(a, S); poly(b, S);
+        for (var i = 0; i < 28; i += 2) S.push([a[i], b[i]]);
+        var o = y > 0 ? 65 : -65;
+        poly(circle(x, y + o, 210, 140, 'y', 20), S); poly(circle(x, y + o, 210, 45, 'y', 12), S);
+        for (var s = 0; s < 5; s++) { var t = s / 5 * Math.PI * 2; S.push([[x + 45 * Math.cos(t), y + o, 210 + 45 * Math.sin(t)], [x + 140 * Math.cos(t + .2), y + o, 210 + 140 * Math.sin(t + .2)]]); }
+        S.push([[x, y > 0 ? 250 : -250, 380], [x, y + (y > 0 ? -65 : 65), 210]]);
+      });
+    });
+    // mast, sensor head, GPS
+    box(405, 455, -25, 25, 580, 1000, S); box(330, 540, -100, 100, 1000, 1090, S);
+    poly(circle(430, 0, 1090, 50, 'z', 16), S); poly(circle(430, 0, 1130, 50, 'z', 16), S);
+    [0, 4, 8, 12].forEach(function (i) { var c1 = circle(430, 0, 1090, 50, 'z', 16), c2 = circle(430, 0, 1130, 50, 'z', 16); S.push([c1[i], c2[i]]); });
+    S.push([[430, 0, 1130], [430, 0, 1170]]);
+    // side-bay module (the swappable part) on both sides
+    var mod = [];
+    [-1, 1].forEach(function (sd) { box(-330, 110, sd * 250, sd * 292, 410, 570, mod); });
+    if (st.mod === 'EXT. BATTERY') box(-560, -350, -200, 200, 580, 660, mod);
+    // soil probe
+    var pr = []; box(240, 300, -30, 30, 260, 380, pr); pr.push([[270, 0, 260], [270, 0, st.probe ? -150 : 110]]);
+    // ground grid
+    var gr = []; for (var g = -900; g <= 900; g += 150) { gr.push([[g, -700, 0], [g, 700, 0]]); gr.push([[-900, g * 700 / 900, 0], [900, g * 700 / 900, 0]]); }
+    return [{ segs: gr, cls: 'grid' }, { segs: S, cls: 'ink' }, { segs: mod, cls: k }, { segs: pr, cls: st.probe ? k : 'ink' }];
+  }
+  var VIEWS = { iso: [-0.75, 0.42], front: [-Math.PI / 2, 0], side: [0, 0], top: [0, Math.PI / 2 - 0.001] };
+  $$('canvas[data-cad]').forEach(function (cv) {
+    var ctx = cv.getContext('2d'), st = { yaw: VIEWS.iso[0], pitch: VIEWS.iso[1], vy: 0, vp: 0, mod: 'SOIL PROBE', probe: false };
+    var raf = null, drag = null, W = 820, H = 560, dpr = 1;
+    var css = getComputedStyle(document.documentElement);
+    var ink = css.getPropertyValue('--bp-ink').trim() || '#EAF2FF', hi = css.getPropertyValue('--bp-hi').trim() || '#8FF0E2';
+    function proj(p) {
+      var cy = Math.cos(st.yaw), sy = Math.sin(st.yaw), cp = Math.cos(st.pitch), sp = Math.sin(st.pitch);
+      var x = p[0] * cy - p[1] * sy, y = p[0] * sy + p[1] * cy, z = p[2] - 450;
+      var d = y * cp - z * sp, zz = y * sp + z * cp;   // depth, height
+      var f = 2600 / (2600 + d), sc = Math.min(W, H) / 1500;
+      return [W / 2 + x * sc * f, H * .56 - zz * sc * f, d];
+    }
+    function draw() {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+      rover(st).forEach(function (layer) {
+        ctx.lineWidth = layer.cls === 'grid' ? .6 : 1.1;
+        layer.segs.forEach(function (s) {
+          var a = proj(s[0]), b = proj(s[1]), depth = (a[2] + b[2]) / 2;
+          var al = layer.cls === 'grid' ? .18 : Math.max(.35, Math.min(1, .75 - depth / 2400));
+          ctx.globalAlpha = al; ctx.strokeStyle = layer.cls === 'hi' ? hi : ink;
+          ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+        });
+      });
+      // axis triad
+      ctx.globalAlpha = .9; ctx.font = '500 11px "IBM Plex Mono", monospace'; ctx.fillStyle = ink;
+      var o = [56, H - 46];
+      [['X', [1, 0, 0]], ['Y', [0, 1, 0]], ['Z', [0, 0, 1]]].forEach(function (ax) {
+        var p0 = proj([0, 0, 450]), p1 = proj([ax[1][0] * 260, ax[1][1] * 260, 450 + ax[1][2] * 260]);
+        var dx = p1[0] - p0[0], dy = p1[1] - p0[1], n = Math.hypot(dx, dy) || 1, L = 30;
+        ctx.strokeStyle = ax[0] === 'Z' ? hi : ink; ctx.beginPath(); ctx.moveTo(o[0], o[1]); ctx.lineTo(o[0] + dx / n * L, o[1] + dy / n * L); ctx.stroke();
+        ctx.fillText(ax[0], o[0] + dx / n * (L + 8) - 4, o[1] + dy / n * (L + 8) + 4);
+      });
+      ctx.fillText('YAW ' + Math.round((st.yaw * 180 / Math.PI) % 360) + '°  PITCH ' + Math.round(st.pitch * 180 / Math.PI) + '°', W - 190, H - 18);
+      ctx.globalAlpha = 1;
+    }
+    function loop() {
+      raf = null;
+      if (!drag) {
+        st.yaw += st.vy; st.pitch = Math.max(-1.2, Math.min(1.55, st.pitch + st.vp));
+        st.vy *= .94; st.vp *= .9;
+        if (st.goal) { st.yaw += (st.goal[0] - st.yaw) * .14; st.pitch += (st.goal[1] - st.pitch) * .14; if (Math.abs(st.goal[0] - st.yaw) + Math.abs(st.goal[1] - st.pitch) < .002) st.goal = null; }
+      }
+      draw();
+      if (drag || st.goal || Math.abs(st.vy) + Math.abs(st.vp) > .0005) raf = requestAnimationFrame(loop);
+    }
+    function kick() { if (!raf) raf = requestAnimationFrame(loop); }
+    function resize() {
+      var r = cv.getBoundingClientRect(); if (!r.width) return;
+      dpr = window.devicePixelRatio || 1; W = r.width; H = r.width * 560 / 820;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); draw();
+    }
+    cv.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY }; st.goal = null; cv.setPointerCapture(e.pointerId); kick(); });
+    cv.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag = { x: e.clientX, y: e.clientY };
+      st.vy = dx * .008; st.vp = dy * .008; st.yaw += st.vy; st.pitch = Math.max(-1.2, Math.min(1.55, st.pitch + st.vp));
+    });
+    function end() { drag = null; kick(); }
+    cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+    cv.addEventListener('dblclick', function () { st.goal = VIEWS.iso.slice(); kick(); });
+    var vb = $$('[data-cadview]', cv.parentNode);
+    vb.forEach(function (b) { b.addEventListener('click', function () { press(vb, b); var v = VIEWS[b.getAttribute('data-cadview')]; st.vy = st.vp = 0; st.yaw = st.yaw % (Math.PI * 2); st.goal = v.slice(); kick(); }); });
+    window.addEventListener('resize', resize);
+    cad.push({ state: st, draw: draw, resize: resize });
+  });
+
+  // 8e. Drafting tools: draw dimensioned lines, circles and freehand marks over any page.
+  var layer = $('[data-draft-layer]'), bar = $('[data-draft-bar]');
+  if (!layer || !bar) return;
+  var NS = 'http://www.w3.org/2000/svg', MM = 25.4 / 96, tool = 'none', cur = null, shapes = [];
+  var KEY = 'yk-drafting:' + location.pathname, read = $('[data-draft-read]', bar);
+  var tools = $$('[data-tool]', bar);
+  function el(tag, attrs, parent) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function size() { layer.setAttribute('height', document.documentElement.scrollHeight); layer.style.height = document.documentElement.scrollHeight + 'px'; }
+  function setTool(t) {
+    tool = t; document.body.classList.toggle('drafting', t !== 'none');
+    tools.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-tool') === t ? 'true' : 'false'); });
+    size();
+  }
+  function arrowHead(g, x, y, ux, uy) { el('polygon', { points: [x, y, x - 8 * ux + 3 * uy, y - 8 * uy - 3 * ux, x - 8 * ux - 3 * uy, y - 8 * uy + 3 * ux].join(' ') }, g); }
+  function render(s) {
+    var g = el('g', {}, layer);
+    if (s.t === 'line') {
+      var dx = s.x2 - s.x1, dy = s.y2 - s.y1, n = Math.hypot(dx, dy) || 1, ux = dx / n, uy = dy / n, px = -uy, py = ux;
+      el('line', { x1: s.x1, y1: s.y1, x2: s.x2, y2: s.y2 }, g);
+      [[s.x1, s.y1], [s.x2, s.y2]].forEach(function (p) { el('line', { class: 'ext', x1: p[0] - px * 9, y1: p[1] - py * 9, x2: p[0] + px * 9, y2: p[1] + py * 9 }, g); });
+      if (n > 24) { arrowHead(g, s.x2, s.y2, ux, uy); arrowHead(g, s.x1, s.y1, -ux, -uy); }
+      var ang = Math.atan2(dy, dx) * 180 / Math.PI; if (ang > 90 || ang < -90) ang += 180;
+      var t = el('text', { x: (s.x1 + s.x2) / 2 + px * 12, y: (s.y1 + s.y2) / 2 + py * 12, 'text-anchor': 'middle', transform: 'rotate(' + ang.toFixed(1) + ' ' + ((s.x1 + s.x2) / 2 + px * 12) + ' ' + ((s.y1 + s.y2) / 2 + py * 12) + ')' }, g);
+      t.textContent = (n * MM).toFixed(1) + ' mm';
+    } else if (s.t === 'circle') {
+      var r = Math.hypot(s.x2 - s.x1, s.y2 - s.y1);
+      el('circle', { cx: s.x1, cy: s.y1, r: r }, g);
+      el('line', { class: 'ext', x1: s.x1 - 6, y1: s.y1, x2: s.x1 + 6, y2: s.y1 }, g); el('line', { class: 'ext', x1: s.x1, y1: s.y1 - 6, x2: s.x1, y2: s.y1 + 6 }, g);
+      var ct = el('text', { x: s.x1 + r * .72 + 6, y: s.y1 - r * .72 - 6 }, g); ct.textContent = 'Ø ' + (2 * r * MM).toFixed(1) + ' mm';
+    } else {
+      el('polyline', { points: s.p.map(function (q) { return q.join(','); }).join(' ') }, g);
+    }
+    return g;
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(shapes.map(function (s) { return s.d; }))); } catch (e) {} }
+  try { (JSON.parse(localStorage.getItem(KEY)) || []).forEach(function (d) { shapes.push({ d: d, g: render(d) }); }); } catch (e) {}
+  function pt(e) { return [Math.round(e.pageX * 10) / 10, Math.round(e.pageY * 10) / 10]; }
+  layer.addEventListener('pointerdown', function (e) {
+    if (tool === 'none') return;
+    e.preventDefault(); layer.setPointerCapture(e.pointerId);
+    var p = pt(e);
+    cur = tool === 'pencil' ? { t: 'pencil', p: [p] } : { t: tool, x1: p[0], y1: p[1], x2: p[0], y2: p[1] };
+    cur.g = render(cur);
+  });
+  layer.addEventListener('pointermove', function (e) {
+    if (!cur) return;
+    var p = pt(e);
+    if (cur.t === 'pencil') cur.p.push(p);
+    else {
+      var dx = p[0] - cur.x1, dy = p[1] - cur.y1;
+      if (e.shiftKey && cur.t === 'line') { var a = Math.round(Math.atan2(dy, dx) / (Math.PI / 12)) * (Math.PI / 12), n = Math.hypot(dx, dy); dx = Math.cos(a) * n; dy = Math.sin(a) * n; }
+      cur.x2 = cur.x1 + dx; cur.y2 = cur.y1 + dy;
+    }
+    var g = render(cur); layer.replaceChild(g, cur.g); cur.g = g;
+  });
+  function finish() {
+    if (!cur) return;
+    var tiny = cur.t === 'pencil' ? cur.p.length < 2 : Math.hypot(cur.x2 - cur.x1, cur.y2 - cur.y1) < 4;
+    if (tiny) layer.removeChild(cur.g);
+    else { var d = {}; for (var k in cur) if (k !== 'g') d[k] = cur[k]; shapes.push({ d: d, g: cur.g }); save(); }
+    cur = null;
+  }
+  layer.addEventListener('pointerup', finish); layer.addEventListener('pointercancel', finish);
+  document.addEventListener('pointermove', function (e) { if (read) read.textContent = 'X ' + (e.pageX * MM).toFixed(1) + ' · Y ' + (e.pageY * MM).toFixed(1) + ' mm'; }, { passive: true });
+  function undo() { var s = shapes.pop(); if (s) { layer.removeChild(s.g); save(); } }
+  tools.forEach(function (b) { b.addEventListener('click', function () { setTool(b.getAttribute('data-tool')); }); });
+  $('[data-draft-undo]', bar).addEventListener('click', undo);
+  $('[data-draft-clear]', bar).addEventListener('click', function () { shapes.forEach(function (s) { layer.removeChild(s.g); }); shapes = []; save(); });
+  document.addEventListener('keydown', function (e) {
+    var t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z') && shapes.length) { e.preventDefault(); undo(); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var map = { l: 'line', p: 'pencil', c: 'circle', Escape: 'none' };
+    var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (map[k]) setTool(map[k]);
+  });
+  window.addEventListener('resize', size); window.addEventListener('load', size); size();
 })();

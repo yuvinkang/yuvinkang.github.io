@@ -1,0 +1,253 @@
+# THE DRAWING SET — the home page, one sheet per entry, in this order.
+#   id       which drawing to show (_includes/sheets/<id>.html, made by _tools/sheets.py)
+#   nav      the label in the top bar
+#   title    the big heading (the cover uses your name instead)
+#   intro    the paragraph under the heading
+#   drawing / scale   what the title block says
+#   callout  what the box shows before anything is hovered
+#   parts    the numbered parts list. Each key must match a part in the drawing; edit name and spec freely.
+#   notes    numbered notes in the title block
+- id: cover
+  nav: Cover
+  intro: Biomedical engineering at Yale. Wound-healing scaffolds, gene delivery, and hardware for farms and patients. Each sheet in this set is one part of that work.
+  drawing: PRARI ROVER · GENERAL ARRANGEMENT
+  scale: '1:12'
+  callout:
+    title: PRARI ROBOTICS · CO-FOUNDER
+    text: 'Modular autonomous rover for soil and crop data. 22 farmer interviews set what it measures: nitrogen, pH, labile carbon, phosphorus. 2026 Sobotka Seed Prize ($15,000).'
+  parts:
+  - key: wheel
+    name: Wheels and suspension
+    spec: Wide, deep-tread tires on a high-clearance chassis, sized to straddle crop rows on uneven ground.
+  - key: chassis
+    name: Base rover chassis
+    spec: 'Drive, power and navigation: RTK GPS for centimeter-level navigation and a 24 V battery.'
+  - key: bay
+    name: Swappable side-bay module
+    spec: One platform for every crop and season. Pick a module above to swap what the bay carries.
+  - key: mast
+    name: Sensor mast and RTK GPS
+    spec: Top sensor housing for navigation and crop views; depth camera for rows and obstacles.
+  - key: probe
+    name: Soil probe actuator
+    spec: A linear actuator pushes moisture, pH and nitrate sensors into the ground at every stop.
+  - key: cam
+    name: Front camera window
+    spec: Forward view while driving, for crop vigor, stand count and canopy stress.
+  notes:
+  - DIMENSIONS IN ( ) ARE REFERENCE ONLY. CONFIRM AGAINST THE SOLIDWORKS MODEL.
+  - SIDE-BAY MODULES ARE INTERCHANGEABLE; BAY SHOWN WITH SELECTED MODULE.
+  - CO-FOUNDED AT YALE WITH TONY GAO AND HUNTER YANG, 2026.
+- id: profile
+  nav: Profile
+  title: Profile
+  intro: Interested in how evolution shaped the body, and how engineering can borrow from it. I want to work across drug delivery, product design and research technology, toward medicine rooted in nature.
+  drawing: PLANT CELL BIOREACTOR · SECTION A-A
+  scale: '1:4'
+  callout:
+    title: WHY THIS DEVICE
+    text: In the Ng Lab I worked toward bringing galantamine, a moderate Alzheimer's therapeutic made in daffodil glandular trichomes, into viable cell-culture manufacturing. A vessel like this is where that would happen.
+  parts:
+  - key: motor
+    name: Top-drive motor and coupling
+    spec: Turns the agitator shaft slowly; plant cells shear easily, so speed stays low.
+  - key: headplate
+    name: Headplate and ports
+    spec: Ports for the probes, gas line and feed. The whole lid lifts off for cleaning.
+  - key: impeller
+    name: Pitched-blade impellers ×2
+    spec: 45° blades push the broth axially instead of cutting it, gentler on large plant cells.
+  - key: baffle
+    name: Baffles ×4
+    spec: Break up the swirl so the culture mixes rather than spinning as one mass.
+  - key: sparger
+    name: Ring sparger
+    spec: Fine bubbles under the lower impeller supply oxygen to the culture.
+  - key: probe
+    name: pH and dissolved-oxygen probes
+    spec: Readings that keep the culture in range while the cells make product.
+  - key: jacket
+    name: Water jacket and stand
+    spec: Coolant between the walls holds the culture temperature.
+  - key: vessel
+    name: Vessel with dished head
+    spec: Working volume sits below the liquid-level mark; the dished bottom drains fully.
+  - key: valve
+    name: Harvest valve
+    spec: Drains the culture for extraction once production peaks.
+  notes:
+  - CONCEPT DRAWING. DIMENSIONS IN ( ) ARE NOMINAL FOR A 5 L BENCH VESSEL.
+  - GALANTAMINE IS PRODUCED IN NARCISSUS GLANDULAR TRICHOMES; THIS VESSEL IS THE CELL-CULTURE ROUTE.
+  - HATCHED FACES ARE CUT BY SECTION PLANE A-A.
+- id: research
+  nav: Research
+  title: Research
+  intro: 'Biomaterials and wound healing; plant biotechnology. Two labs, two devices: a gene gun in Dublin and a wound scaffold at Yale.'
+  drawing: BIOLISTIC DELIVERY SYSTEM · ECM DETAIL
+  scale: 1:3 · DETAIL B NTS
+  callout:
+    title: TWO LABS ON ONE SHEET
+    text: 'Ng Lab, Dublin: first-authored a study of helium pressure and target distance in Allium cepa transformation. Kyriakides Lab, Yale: host response to an ECM bioscaffold for diabetic and burn wounds.'
+  parts:
+  - key: helium
+    name: Helium line and gauge
+    spec: Helium builds behind the rupture disk until it bursts at its rated pressure. The gauge follows the disk you pick above.
+  - key: disk
+    name: Rupture disk and cap
+    spec: Sets the burst pressure. The study compared 1,100 and 1,350 psi.
+  - key: macro
+    name: Macrocarrier with gold microcarriers
+    spec: DNA-coated gold particles ride on the macrocarrier until the shock wave launches it.
+  - key: screen
+    name: Stopping screen
+    spec: Stops the macrocarrier; the gold carries on toward the tissue.
+  - key: target
+    name: Target shelf and onion epidermis
+    spec: Four shelf slots set the target distance, the second variable in the study. Pick a slot above.
+  - key: chamber
+    name: Vacuum chamber
+    spec: Evacuated before each shot so the particles keep their speed.
+  - key: vac
+    name: Vacuum port
+    spec: Line to the pump; vented back to air after the shot.
+  - key: ecm
+    name: ECM scaffold (Kyriakides Lab)
+    spec: 'Porcine ECM bioscaffold in a diabetic or burn wound. Flip it above: the work tests how apical vs. basal sidedness changes integration, scarring and closure.'
+  notes:
+  - HELIUM BIOLISTIC SYSTEM (PDS-1000/He TYPE). SHELF SPACING 3 CM; DIMENSIONS IN ( ) ARE THE STANDARD GAP AND TRAVEL.
+  - TEST VALUES FROM KANG, DOWNEY & NG. MEDIANS AT 1,350 PSI WERE NOT REPORTED AND ARE LEFT BLANK.
+  - 'DETAIL B IS SCHEMATIC: LAYER THICKNESSES NOT TO SCALE.'
+- id: experience
+  nav: Experience
+  title: Experience
+  intro: A startup, two labs, a family practice and a design firm. The device here is the one I handled most as a medical assistant.
+  drawing: ECG ELECTRODE · EXPLODED SECTION
+  scale: NTS
+  callout:
+    title: MEDICAL ASSISTANT · PLEASANT HILL FAMILY MEDICINE
+    text: EKG and FMD testing; recorded vitals and relayed results to physicians. Helped move the practice to Practice Fusion EHR.
+  parts:
+  - key: stud
+    name: Snap stud
+    spec: Metal stud the lead-wire clip snaps onto.
+  - key: backing
+    name: Backing tape
+    spec: Printed top layer that holds the stack together.
+  - key: foam
+    name: Adhesive foam ring
+    spec: Holds the electrode on the skin and keeps gel from spreading.
+  - key: sensor
+    name: Ag/AgCl sensor eyelet
+    spec: Silver/silver-chloride contact that turns ionic current in the gel into a signal.
+  - key: gel
+    name: Conductive gel sponge
+    spec: Wets the skin contact for a low, steady impedance.
+  - key: liner
+    name: Release liner
+    spec: Peeled off just before the electrode goes on.
+  - key: leads
+    name: 12-lead placement
+    spec: Six chest leads V1 to V6 plus four limb leads. Performed EKG and FMD testing as a medical assistant.
+  notes:
+  - DISPOSABLE Ag/AgCl FOAM ELECTRODE. DIMENSIONS IN ( ) ARE TYPICAL, NOT A SPECIFIC PRODUCT.
+  - REVISION HISTORY LISTS ROLES NEWEST FIRST; SHEET COLUMN LINKS TO THE DRAWING FOR EACH.
+  revisions:
+  - rev: E
+    date: 2026.09
+    text: Co-founder, **Prari Robotics**. Designed the rover and its swappable sensor modules in SolidWorks; Sobotka Seed Prize, $15,000; paid pilot with South Mountain Farms.
+    sheet: cover
+  - rev: D
+    date: 2026.09
+    text: Undergraduate researcher, **Kyriakides Lab**, Yale. ECM scaffold sidedness and host response in diabetic and burn wounds.
+    sheet: research
+  - rev: C
+    date: 2025.05
+    text: Research assistant, **Ng Lab**, University College Dublin. First-author biolistics study, 31 bombardments.
+    sheet: research
+  - rev: B
+    date: 2025.05
+    text: Medical assistant, **Pleasant Hill Family Medicine**. EKG and FMD testing; helped move the practice to Practice Fusion EHR.
+    sheet: experience
+  - rev: A
+    date: 2023.09
+    text: Industrial design intern, **Product Quickstart**. 15+ concepts modeled and printed; 4 products to production, 2,000+ units.
+    sheet: projects
+- id: projects
+  nav: Projects
+  title: Projects
+  intro: 'Five builds: the Prari rover, a powered bath transfer chair, a stepwise-dosing nicotine dispenser, a biolistics study and TripTable. The two assistive devices are drawn here.'
+  drawing: TRANSFER CHAIR · NICOTINE DISPENSER
+  scale: 1:10 · 1:1
+  callout:
+    title: PRODUCT QUICKSTART · 2023–24
+    text: 'Two assistive devices from the internship. All chair dimensions on this sheet come from the CadQuery model: tub rim 560, wall 110, rails 470.'
+  parts:
+  - key: frame
+    name: Rails and foldable frame
+    spec: Ø34 aluminum rails, 1540 long, at 470 above the floor. Folds at the hinge for storage.
+  - key: legs
+    name: Telescoping legs and feet
+    spec: Pin-locked Ø33/Ø26 tubes on a 26 hole pitch. The inboard pair stands on the tub floor, 130 up, on non-slip cups.
+  - key: drive
+    name: Gearmotor, cable drum, idler
+    spec: A cable loop from the drum to the idler pulls the carriage along the rails and over the wall.
+  - key: seat
+    name: Rotating drainage seat
+    spec: 420 × 400 seat with a positive lock in 8 × 45° notches; slots let water drain.
+  - key: back
+    name: Backrest and flip-up arms
+    spec: Detent recline plate; armrests flip up for side transfers.
+  - key: legrest
+    name: Powered leg support
+    spec: Lifts the calves clear of the 560 rim as the seat crosses. Raise or lower it above.
+  - key: housing
+    name: Dispenser housing
+    spec: 62 × 24 × 118 shell with the mouthpiece molded in and a dose window at 88.
+  - key: carousel
+    name: 28-pocket carousel
+    spec: One pod per day, Ø42. Press the lever to index it one pocket.
+  - key: ratchet
+    name: Ratchet and pawl
+    spec: Lets the carousel turn one way only, one pocket per press. A spiral cam below shortens the plunger stroke each week.
+  - key: lever
+    name: Side lever
+    spec: One actuation, one dose. The user cannot skip ahead of the schedule.
+  notes:
+  - CHAIR AND DISPENSER DIMENSIONS ARE TAKEN FROM THE CADQUERY MODELS (shower_chair.py, dispenser.py).
+  - ORIGIN AT THE TUB WALL PLANE, ON THE BATHROOM FLOOR. TUB SIDE IS +X.
+  - 'INDUSTRIAL DESIGN INTERN, PRODUCT QUICKSTART: 15+ CONCEPTS, 4 PRODUCTS TO PRODUCTION, 2,000+ UNITS.'
+- id: personal
+  nav: Personal
+  title: Personal
+  intro: Music, soccer and taekwondo. The bass gets the drawing; I play it in the Yale Symphony Orchestra.
+  drawing: DOUBLE BASS · FRONT ELEVATION
+  scale: 1:10 · DETAIL C 2:1
+  callout:
+    title: OUTSIDE THE LAB
+    text: Double bass in the Yale Symphony Orchestra, chamber groups and composition ensembles. Club soccer first team, social chair for Yale Taekwondo, and basketball with friends.
+  parts:
+  - key: scroll
+    name: Scroll, pegbox and machines
+    spec: Geared tuning machines; the worm gear holds the pitch under string tension.
+  - key: board
+    name: Neck, fingerboard and nut
+    spec: The nut and bridge set the vibrating string length.
+  - key: top
+    name: Top plate and f-holes
+    spec: Carved top with purfling inset from the edge; the f-holes let the body breathe.
+  - key: bridge
+    name: Bridge (Detail C)
+    spec: Carries the strings to the top. String spacing and height shown 2:1 in Detail C.
+  - key: tail
+    name: Tailpiece
+    spec: Anchors the strings; the tail wire loops over the end button.
+  - key: endpin
+    name: Endpin
+    spec: Adjustable spike that sets playing height.
+  - key: strings
+    name: Strings E A D G
+    spec: Click a string in the drawing to hear it. E1 41.2 Hz, A1 55.0, D2 73.4, G2 98.0.
+  notes:
+  - DIMENSIONS IN ( ) ARE NOMINAL FOR A 3/4 ORCHESTRA BASS.
+  - 'TUNING IN FOURTHS: E1 41.2 HZ · A1 55.0 · D2 73.4 · G2 98.0.'
+  - SOUND PLAYS ONLY WHEN A STRING IS CLICKED.
