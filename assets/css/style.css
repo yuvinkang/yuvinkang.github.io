@@ -1702,3 +1702,4 @@ body.bp { font-weight: 300; letter-spacing: 0; }
 .im-title { font-weight: 300; letter-spacing: .12em; }
 .im-specs .ds-entry-title, .im-specs .ds-card-title { font-weight: 400; letter-spacing: .08em; font-size: 15px; }
 .bp-svg .nt { font-weight: 400; font-size: 9.6px; letter-spacing: .06em; }
+body.bp .im-specs .ds-meta, body.bp .im-specs .ds-org { font-style: normal; }
