@@ -1691,3 +1691,14 @@ body.bp b, body.bp strong { font-weight: 500; text-decoration: none; }
 .draft-layer text { font: 400 11px var(--hand); font-style: normal; }
 .im-title, .im-box-title, .im-tb-row:first-child > span, .im-tb-sign > span, .im-tb-title strong, .im-tb-title span, .im-specs .ds-entry-title, .im-specs .ds-card-title { text-transform: uppercase; }
 .im-specs .ds-entry-title, .im-specs .ds-card-title { font-size: 16px; letter-spacing: .1em; }
+
+/* Lettering: one modern sans (Geist) throughout — light body text,
+   tracked capitals for headings, labels, buttons and drawing notes. */
+:root { --hand: "Geist", "Helvetica Neue", Arial, sans-serif; --title: "Geist", "Helvetica Neue", Arial, sans-serif; }
+body.bp { font-weight: 300; letter-spacing: 0; }
+.im-tb-title i { font-style: normal; font-weight: 300; text-transform: uppercase; letter-spacing: .16em; font-size: 11px; }
+.im-lede { font-style: normal; }
+.im-specs .ds-org, .im-specs .ds-meta { font-style: normal; }
+.im-title { font-weight: 300; letter-spacing: .12em; }
+.im-specs .ds-entry-title, .im-specs .ds-card-title { font-weight: 400; letter-spacing: .08em; font-size: 15px; }
+.bp-svg .nt { font-weight: 400; font-size: 9.6px; letter-spacing: .06em; }
