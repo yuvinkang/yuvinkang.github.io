@@ -25,11 +25,9 @@ Sheet order, drawings and parts lists come from _data/sheets.yml.
         {% if site.data.recruiter %}<button type="button" class="bp-btn" data-rec-on>Recruiter mode</button>{% endif %}
       </div>
       {% if site.data.gallery %}
-      <p class="bp-ctl-label ds-gap">Photo log</p>
-      <div class="ds-photos">
-        {% for ph in site.data.gallery %}
-        <figure class="ds-photo"><img src="{{ ph.src | relative_url }}" alt="{{ ph.caption }}" loading="lazy"><figcaption><span>{{ ph.caption }}</span>{{ ph.blurb }}</figcaption></figure>
-        {% endfor %}
+      <p class="bp-ctl-label ds-gap">Photo log · open a folder</p>
+      <div class="folders">
+        {% for ph in site.data.gallery %}{% include folder.html src=ph.src caption=ph.caption note=ph.blurb group="photo-log" %}{% endfor %}
       </div>
       {% endif %}
 
@@ -130,7 +128,7 @@ Sheet order, drawings and parts lists come from _data/sheets.yml.
           <h3 class="ds-entry-title">{{ it.title }}</h3>
           <div class="ds-prose">{{ it.text | markdownify }}</div>
         </div>
-        {% if it.image and it.image != '' %}<figure class="ds-photo ds-photo-side"><img src="{{ it.image | relative_url }}" alt="{{ it.caption | default: it.title }}" loading="lazy">{% if it.caption %}<figcaption>{{ it.caption }}</figcaption>{% endif %}</figure>{% endif %}
+        {% if it.image and it.image != '' %}<div class="ds-personal-folder">{% include folder.html src=it.image caption=it.title note=it.caption group="personal" %}</div>{% endif %}
       </article>
       {% endfor %}
       {% if site.data.now %}

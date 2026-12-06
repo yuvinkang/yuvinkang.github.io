@@ -1195,27 +1195,76 @@
 })();
 
 // ═════════════════════════════════════════════════════════════
-// 9. Button animations: one hidden layer per button; the look comes from
-//    body.look-a / -b / -c in style.css. A click in look c draws a compass ring.
+// 9. Buttons: a hidden layer whose thin construction lines run past the
+//    edges on hover (style.css), labelled with the button's width in mm.
 // ═════════════════════════════════════════════════════════════
 (function () {
-  if (!/\blook-[abc]\b/.test(document.body.className)) return;
-  var MM = 25.4 / 96, ring = document.body.classList.contains('look-c');
-  var sel = '.btn, .chip, .bp-btn, .bp-nav a, .ds-card, button';
-  var skip = '.gondola, .draft-tool, .lightbox button, svg button, [data-no-fx]';
-  document.querySelectorAll(sel).forEach(function (b) {
+  if (!document.body.classList.contains('bp')) return;
+  var MM = 25.4 / 96;
+  var skip = '.draft-tool, .folder, .pv button, .gondola, svg button, [data-no-fx]';
+  document.querySelectorAll('.btn, .chip, .bp-btn, .ds-card, button').forEach(function (b) {
     if (b.matches(skip) || b.querySelector('.fx-l')) return;
     if (getComputedStyle(b).position === 'static') b.style.position = 'relative';
     b.classList.add('fx');
     var l = document.createElement('span'); l.className = 'fx-l'; l.setAttribute('aria-hidden', 'true');
     l.innerHTML = '<i></i><i></i><i></i><i></i>';
     b.appendChild(l);
-    function measure() { var r = b.getBoundingClientRect(); l.setAttribute('data-w', (r.width * MM).toFixed(1) + ' mm'); l.setAttribute('data-h', (r.height * MM).toFixed(1) + ' mm'); }
+    function measure() { l.setAttribute('data-w', (b.getBoundingClientRect().width * MM).toFixed(1) + ' mm'); }
     b.addEventListener('mouseenter', measure); b.addEventListener('focus', measure);
-    if (ring) b.addEventListener('pointerdown', function (e) {
-      var r = b.getBoundingClientRect(), s = document.createElement('span');
-      s.className = 'fx-ring'; s.style.left = (e.clientX - r.left) + 'px'; s.style.top = (e.clientY - r.top) + 'px';
-      b.appendChild(s); setTimeout(function () { s.remove(); }, 750);
-    });
   });
 })();
+
+// ═════════════════════════════════════════════════════════════
+// 10. Photo folders: hover slides the photo out (CSS); click opens the
+//     viewer, which grows from the folder. Arrows / ← → step through the
+//     folders in the same group; Esc or a click outside closes.
+// ═════════════════════════════════════════════════════════════
+(function () {
+  var folders = Array.prototype.slice.call(document.querySelectorAll('.folder[data-src]'));
+  if (!folders.length) return;
+  var pv = document.createElement('div');
+  pv.className = 'pv'; pv.hidden = true; pv.setAttribute('role', 'dialog'); pv.setAttribute('aria-modal', 'true'); pv.setAttribute('aria-label', 'Photo');
+  pv.innerHTML = '<div class="pv-sheet"><button type="button" class="pv-close" aria-label="Close">×</button>' +
+    '<button type="button" class="pv-btn pv-prev" aria-label="Previous photo">←</button><img class="pv-img" alt="">' +
+    '<button type="button" class="pv-btn pv-next" aria-label="Next photo">→</button>' +
+    '<div class="pv-meta"><div><p class="pv-cap"></p><p class="pv-note"></p></div><span class="pv-count"></span></div></div>';
+  document.body.appendChild(pv);
+  var img = pv.querySelector('.pv-img'), sheet = pv.querySelector('.pv-sheet'), group = [], idx = 0, opener = null;
+  function show(i) {
+    idx = (i + group.length) % group.length;
+    var f = group[idx];
+    img.src = f.getAttribute('data-src'); img.alt = f.getAttribute('data-caption');
+    pv.querySelector('.pv-cap').textContent = f.getAttribute('data-caption');
+    pv.querySelector('.pv-note').textContent = f.getAttribute('data-note') || '';
+    pv.querySelector('.pv-count').textContent = 'PHOTO ' + (idx + 1) + ' / ' + group.length;
+    var multi = group.length > 1;
+    pv.querySelector('.pv-prev').hidden = !multi; pv.querySelector('.pv-next').hidden = !multi;
+  }
+  function open(f) {
+    opener = f;
+    group = folders.filter(function (x) { return x.getAttribute('data-folder-group') === f.getAttribute('data-folder-group'); });
+    show(group.indexOf(f));
+    var r = f.getBoundingClientRect();
+    sheet.style.setProperty('--ox', (r.left + r.width / 2) / innerWidth * 100 + '%');
+    sheet.style.setProperty('--oy', (r.top + r.height / 2) / innerHeight * 100 + '%');
+    pv.hidden = false; requestAnimationFrame(function () { pv.classList.add('open'); });
+    pv.querySelector('.pv-close').focus();
+  }
+  function close() {
+    pv.classList.remove('open');
+    setTimeout(function () { pv.hidden = true; img.removeAttribute('src'); }, 300);
+    if (opener) opener.focus();
+  }
+  folders.forEach(function (f) { f.addEventListener('click', function () { open(f); }); });
+  pv.querySelector('.pv-close').addEventListener('click', close);
+  pv.querySelector('.pv-prev').addEventListener('click', function () { show(idx - 1); });
+  pv.querySelector('.pv-next').addEventListener('click', function () { show(idx + 1); });
+  pv.addEventListener('click', function (e) { if (e.target === pv) close(); });
+  document.addEventListener('keydown', function (e) {
+    if (pv.hidden) return;
+    if (e.key === 'Escape') { e.stopPropagation(); close(); }
+    else if (e.key === 'ArrowLeft') show(idx - 1);
+    else if (e.key === 'ArrowRight') show(idx + 1);
+  }, true);
+})();
+

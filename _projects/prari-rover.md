@@ -10,6 +10,10 @@ summary: "Modular autonomous rover for soil and crop data. Co-founded at Yale in
 scene: rover
 image: /assets/images/projects/prari/field.webp
 # Most of this page's content lives in _data/prari.yml. The text below appears in the "My part" section.
+photos:
+  - src: /assets/images/projects/prari/field.webp
+    caption: "Field prototype"
+    note: "Prari rover prototype, designed in SolidWorks."
 ---
 
 - Designed the rover body and swappable module system in SolidWorks.

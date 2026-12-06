@@ -14,6 +14,13 @@ metrics:
   - value: "3D-printed"
     label: "rapid prototypes"
 image: ""
+photos:
+  - src: /assets/images/projects/shower-chair/hero.webp
+    caption: "Assembly render"
+    note: "Powered bath transfer system, rendered from the CadQuery model."
+  - src: /assets/images/projects/shower-chair/drive.webp
+    caption: "Drive"
+    note: "Gearmotor, gearbox and cable drum under the outboard rails."
 ---
 
 I designed the chair at Product Quickstart, from the first sketches through the SolidWorks model and 3D-printed prototypes.
