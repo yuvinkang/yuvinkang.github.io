@@ -1185,17 +1185,17 @@ body.rec-on .progress { opacity: 0; }
    are explained at the top of _tools/sheets.py.
    ═════════════════════════════════════════════════════════════ */
 :root {
-  --bp: #0A1B33;                         /* deep blueprint navy */
-  --bp-deep: #07152A;                    /* panels, title blocks */
+  --bp: #0F3B73;                         /* blueprint blue */
+  --bp-deep: #0B2F5E;                    /* panels, title blocks */
   --bp-ink: rgba(224, 234, 248, .88);    /* main line work */
   --bp-thin: rgba(224, 234, 248, .42);   /* thin lines, hatching */
   --bp-dim: rgba(160, 188, 226, .62);    /* dimensions and centerlines */
-  --bp-grid: rgba(160, 190, 235, .075);
+  --bp-grid: rgba(200, 220, 250, .08);
   --bp-hi: #9ED6E6;                      /* highlight: pale cyan */
 
   --bg: var(--bp); --page: var(--bp); --bg-tint: var(--bp-deep);
   --text: #E3EBF6; --muted: #9DB0CB; --faint: #627A9C; --line: rgba(200, 218, 245, .14);
-  --tint: #1D3B66; --tint-soft: #10274A; --tint-deep: var(--bp-hi);
+  --tint: #2C5E9E; --tint-soft: #174683; --tint-deep: var(--bp-hi);
   --accent: var(--bp-hi); --accent-2: #C8E8F2; --ink-strong: #E3EBF6; --ink: #E3EBF6;
   --brand: #E3EBF6;
   --font-sans: "Jost", "Futura", "Century Gothic", -apple-system, sans-serif;
@@ -1356,11 +1356,11 @@ body.bp .t-research { color: #C5B9EC; } body.bp .t-bio { color: #A9DDB0; }
 body.bp b, body.bp strong { font-weight: 500; color: #F2F6FC; }
 
 /* frame, top bar, sheet */
-.bp-top { background: rgba(7, 21, 42, .92); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+.bp-top { background: rgba(11, 47, 94, .92); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
 .bp-zones { font: 300 9px var(--font-mono); color: var(--faint); border-bottom-color: rgba(200, 218, 245, .08); }
 .bp-nav { font: 400 11px var(--font-mono); letter-spacing: .16em; gap: 2px 28px; padding: 12px 28px; }
 .bp-mark { font-weight: 400; letter-spacing: .12em; border-color: var(--bp-thin) !important; }
-.bp-sheet { border: 1px solid rgba(224, 234, 248, .34); background: rgba(7, 21, 42, .45); margin: 36px auto; box-shadow: 0 0 0 6px rgba(7, 21, 42, .35), 0 0 0 7px rgba(224, 234, 248, .08); }
+.bp-sheet { border: 1px solid rgba(224, 234, 248, .34); background: rgba(11, 47, 94, .45); margin: 36px auto; box-shadow: 0 0 0 6px rgba(11, 47, 94, .35), 0 0 0 7px rgba(224, 234, 248, .08); }
 .bp-kicker, .bp-ctl-label { font: 400 10.5px var(--font-mono); letter-spacing: .18em; color: var(--faint); }
 .bp-title { font: 300 40px/1.05 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; }
 .bp-name { font-size: clamp(48px, 5.6vw, 76px); letter-spacing: .14em; line-height: 1.02; }
@@ -1423,7 +1423,7 @@ body.bp b, body.bp strong { font-weight: 500; color: #F2F6FC; }
 .ds-org { margin: 4px 0 0; color: var(--bp-hi); font: 300 12px var(--font-mono); letter-spacing: .06em; }
 .ds-summary { margin: 10px 0 0; font-size: 15.5px; line-height: 1.65; font-weight: 300; }
 .ds-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
-.ds-card { display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--line); padding: 16px; background: rgba(7, 21, 42, .5); transition: border-color .25s; }
+.ds-card { display: flex; flex-direction: column; gap: 8px; border: 1px solid var(--line); padding: 16px; background: rgba(11, 47, 94, .5); transition: border-color .25s; }
 .ds-card:hover { border-color: var(--bp-thin); }
 .ds-card-title { font: 400 17px/1.25 var(--font-sans); letter-spacing: .06em; text-transform: uppercase; }
 .ds-card-body { font-size: 14px; color: var(--muted); line-height: 1.55; font-weight: 300; }
@@ -1453,7 +1453,7 @@ body.bp b, body.bp strong { font-weight: 500; color: #F2F6FC; }
 .folder-back { position: absolute; inset: 0; border: 1px solid var(--bp-thin); background: var(--bp-deep); }
 .folder-back::before { content: ""; position: absolute; left: -1px; top: -11px; width: 42%; height: 11px; border: 1px solid var(--bp-thin); border-bottom: 0; background: var(--bp-deep); clip-path: polygon(0 0, 82% 0, 100% 100%, 0 100%); }
 .folder-photo { position: absolute; left: 8%; right: 8%; top: 9%; width: 84%; height: 74%; object-fit: cover; border: 3px solid #E3EBF6; box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .6); transform: translateY(14%); transition: transform .45s cubic-bezier(.2, .8, .2, 1); filter: saturate(.85); }
-.folder-front { position: absolute; left: 0; right: 0; bottom: 0; height: 62%; border: 1px solid var(--bp-ink); background: linear-gradient(180deg, #10284A, #0B1F3C); transform-origin: bottom; transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
+.folder-front { position: absolute; left: 0; right: 0; bottom: 0; height: 62%; border: 1px solid var(--bp-ink); background: linear-gradient(180deg, #1A4A86, #134079); transform-origin: bottom; transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
 .folder-front::after { content: ""; position: absolute; left: 10px; right: 10px; top: 10px; border-top: 1px solid var(--line); }
 .folder-tab { position: absolute; left: 0; right: 0; bottom: 9px; padding: 0 10px; font: 400 10px/1.3 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; text-align: left; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .folder:is(:hover, :focus-visible) .folder-photo { transform: translateY(-34%) rotate(-3deg); }
@@ -1462,7 +1462,7 @@ body.bp b, body.bp strong { font-weight: 500; color: #F2F6FC; }
 .photo-file { max-width: 1280px; margin: 36px auto; padding: 22px 28px 30px; border: 1px solid var(--line); }
 
 /* the photo viewer */
-.pv { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 4vh 4vw; background: rgba(4, 12, 26, .86); backdrop-filter: blur(4px); opacity: 0; transition: opacity .3s; }
+.pv { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 4vh 4vw; background: rgba(6, 26, 54, .86); backdrop-filter: blur(4px); opacity: 0; transition: opacity .3s; }
 .pv.open { opacity: 1; }
 .pv[hidden] { display: none; }
 .pv-sheet { position: relative; max-width: min(1100px, 92vw); border: 1px solid var(--bp-thin); background: var(--bp-deep); padding: 14px 14px 12px; transform-origin: var(--ox, 50%) var(--oy, 50%); transform: scale(.4); transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
@@ -1474,14 +1474,14 @@ body.bp b, body.bp strong { font-weight: 500; color: #F2F6FC; }
 .pv-cap { margin: 0; font: 400 12px var(--font-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--bp-hi); }
 .pv-note { margin: 4px 0 0; font-size: 15px; font-weight: 300; }
 .pv-count { font: 300 11px var(--font-mono); color: var(--faint); white-space: nowrap; }
-.pv-btn { position: absolute; top: 50%; width: 44px; height: 44px; margin-top: -22px; border: 1px solid var(--bp-thin); background: rgba(7, 21, 42, .8); color: var(--text); font: 300 18px var(--font-mono); cursor: pointer; }
+.pv-btn { position: absolute; top: 50%; width: 44px; height: 44px; margin-top: -22px; border: 1px solid var(--bp-thin); background: rgba(11, 47, 94, .8); color: var(--text); font: 300 18px var(--font-mono); cursor: pointer; }
 .pv-btn:hover { border-color: var(--bp-hi); color: var(--bp-hi); }
 .pv-prev { left: -58px; } .pv-next { right: -58px; }
 .pv-close { position: absolute; top: -50px; right: -2px; width: 40px; height: 40px; border: 1px solid var(--bp-thin); background: none; color: var(--text); font: 300 18px var(--font-mono); cursor: pointer; }
 @media (max-width: 760px) { .pv-prev { left: 4px; } .pv-next { right: 4px; } }
 
 /* drafting toolbar: quieter */
-.draft-bar { background: rgba(7, 21, 42, .9); border-color: var(--line); backdrop-filter: blur(6px); box-shadow: none; }
+.draft-bar { background: rgba(11, 47, 94, .9); border-color: var(--line); backdrop-filter: blur(6px); box-shadow: none; }
 .draft-tool { font: 400 10px var(--font-mono); letter-spacing: .12em; min-height: 34px; padding: 5px 9px; }
 .draft-tool svg { width: 15px; height: 15px; stroke-width: 1.3; }
 .draft-tool[aria-pressed="true"] { background: rgba(158, 214, 230, .14); color: var(--bp-hi); border-color: rgba(158, 214, 230, .4); }
