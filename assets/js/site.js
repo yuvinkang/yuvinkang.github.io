@@ -936,6 +936,10 @@
       press(elBtns, b);
       var ex = b.getAttribute('data-v') === 'ex';
       $$('[data-el] [data-off]').forEach(function (g) { g.setAttribute('transform', 'translate(0 ' + (ex ? 0 : g.getAttribute('data-off')) + ')'); });
+      $$('[data-el] .lead[data-follow="off"]').forEach(function (l) {
+        var g = $('[data-el] [data-off][data-part="' + l.getAttribute('data-key') + '"]'), off = ex || !g ? 0 : +g.getAttribute('data-off');
+        l.setAttribute('y2', (+l.getAttribute('data-ay') + off).toFixed(1)); var d = l.nextElementSibling; if (d) d.setAttribute('cy', l.getAttribute('y2'));
+      });
       var a = $('#el-assy'); if (a) a.style.display = ex ? '' : 'none';
       var svgEl = $('[data-el]'); if (svgEl) svgEl.classList.toggle('is-as', !ex);
       var l = $('#el-lab'); if (l) l.textContent = (ex ? 'EXPLODED' : 'ASSEMBLED') + ' SECTION  ·  SCALE NTS';
@@ -946,6 +950,7 @@
     r.addEventListener('input', function () {
       var x = +r.value, car = $('#ch-car');
       if (car) car.setAttribute('transform', 'translate(' + (x * 0.3).toFixed(1) + ' 0)');
+      $$('.lead[data-follow="car"]').forEach(function (l) { l.setAttribute('x2', (+l.getAttribute('data-ax') + x * 0.3).toFixed(1)); var d = l.nextElementSibling; if (d) d.setAttribute('cx', l.getAttribute('x2')); });
       $$('#ch-x, [data-ch-x]').forEach(function (e) { e.textContent = x; });
       pin(r, 'drive');
     });

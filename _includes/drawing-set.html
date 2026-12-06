@@ -1,38 +1,55 @@
 {%- comment -%}
-THE DRAWING SET, full version: every sheet carries the complete text of its
-section (from the same data files the original site used) on the left, and
-its drawing on the right. The drawing column sticks while the text scrolls.
-Sheet order, drawings and parts lists come from _data/sheets.yml.
+THE DRAWING SET, styled after a 1960s presentation blueprint: an intro box,
+the drawing with hand-lettered notes and leader lines (from the parts in
+_data/sheets.yml), a SPECIFICATIONS box with the section's full text, and a
+title block. Sheet order and drawings come from _data/sheets.yml.
 {%- endcomment -%}
 {% assign sheets = site.data.sheets %}
+{% assign total = sheets.size | plus: 1 %}
 {% for s in sheets %}
 {% assign nav = site.data.navigation | where: "id", s.id | first %}
-<section class="bp-sheet ds-sheet" id="{% if s.id == 'cover' %}top{% else %}{{ s.id }}{% endif %}" data-sheet>
-  <div class="ds-body">
-    <div class="ds-text">
-      <p class="bp-kicker">Sheet {{ forloop.index }} of {{ forloop.length | plus: 1 }} · DWG YK-0{{ forloop.index }}</p>
-
-      {% case s.id %}
-      {% when 'cover' %}
-      <h1 class="bp-title bp-name">{{ site.name | split: " " | first }}<br>{{ site.name | split: " " | last }}</h1>
-      {% if site.tagline != "" %}<p class="ds-tagline">{{ site.tagline }}</p>{% endif %}
-      {% if site.intro != "" %}<p class="ds-lede">{{ site.intro }}</p>{% endif %}
+<section class="bp-sheet im-sheet" id="{% if s.id == 'cover' %}top{% else %}{{ s.id }}{% endif %}" data-sheet>
+  <div class="im-head">
+    <div class="im-box im-intro">
+      <p class="im-kicker">Sheet {{ forloop.index }} of {{ total }} · DWG YK-0{{ forloop.index }}</p>
+      {% if s.id == 'cover' %}
+      <h1 class="im-title">{{ site.name }}</h1>
+      {% if site.tagline != "" %}<p class="im-lede">{{ site.tagline }}</p>{% endif %}
+      {% if site.intro != "" %}<p class="im-lede">{{ site.intro }}</p>{% endif %}
       <div class="bp-actions">
-        <a class="bp-btn bp-btn-solid" href="#profile">About me</a>
+        <a class="bp-btn" href="#profile">About me</a>
         {% if site.email != "" %}<a class="bp-btn" href="mailto:{{ site.email }}">Email</a>{% endif %}
         {% if site.linkedin != "" %}<a class="bp-btn" href="{{ site.linkedin }}">LinkedIn</a>{% endif %}
         {% if site.resume != "" %}<a class="bp-btn" href="{{ site.resume | relative_url }}">Résumé</a>{% endif %}
         {% if site.data.recruiter %}<button type="button" class="bp-btn" data-rec-on>Recruiter mode</button>{% endif %}
       </div>
+      {% else %}
+      <h2 class="im-title">{{ nav.title | default: s.title }}</h2>
+      {% if s.id == 'research' and site.data.research.interests %}<p class="im-lede">{{ site.data.research.interests }}</p>{% endif %}
+      {% endif %}
+    </div>
+    <div class="im-ctl">{% include sheets/{{ s.id }}-controls.html %}</div>
+  </div>
+
+  <div class="im-dwg">{% include sheets/{{ s.id }}.html %}</div>
+
+  <div class="bp-parts im-parts" role="list" aria-label="Parts list">
+    {% for p in s.parts %}<button type="button" class="bp-part" data-part="{{ p.key }}" data-name="{{ p.name | escape }}" data-spec="{{ p.spec | escape }}" aria-pressed="false"><span class="bp-n">{{ forloop.index }}</span><span><b>{{ p.name }}.</b> {{ p.spec }}</span></button>{% endfor %}
+  </div>
+
+  <div class="im-bottom">
+    <div class="im-box im-specs">
+      <p class="im-box-title">{% if s.id == 'cover' %}Photo log · open a folder{% else %}Specifications{% endif %}</p>
+      <div class="im-spec-body">
+      {% case s.id %}
+      {% when 'cover' %}
       {% if site.data.gallery %}
-      <p class="bp-ctl-label ds-gap">Photo log · open a folder</p>
-      <div class="folders">
+            <div class="folders">
         {% for ph in site.data.gallery %}{% include folder.html src=ph.src caption=ph.caption note=ph.blurb group="photo-log" %}{% endfor %}
       </div>
       {% endif %}
 
       {% when 'profile' %}
-      <h2 class="bp-title">{{ nav.title | default: s.title }}</h2>
       {% assign p = site.data.profile %}
       {% for b in p.bio %}
       <div class="ds-block{% if b.lead %} is-lead{% endif %}">
@@ -78,9 +95,7 @@ Sheet order, drawings and parts lists come from _data/sheets.yml.
       {% endif %}
 
       {% when 'research' %}
-      <h2 class="bp-title">{{ nav.title | default: s.title }}</h2>
       {% assign r = site.data.research %}
-      {% if r.interests %}<p class="ds-lede">{{ r.interests }}</p>{% endif %}
       {% for e in r.entries %}
       <article class="ds-entry">
         <p class="ds-meta">{{ e.dates }}</p>
@@ -92,7 +107,6 @@ Sheet order, drawings and parts lists come from _data/sheets.yml.
       {% endfor %}
 
       {% when 'experience' %}
-      <h2 class="bp-title">{{ nav.title | default: s.title }}</h2>
       {% if site.resume != "" %}<p class="ds-lede"><a href="{{ site.resume | relative_url }}">Download résumé (PDF) ↗</a></p>{% endif %}
       {% for job in site.data.experience %}
       <article class="ds-entry">
@@ -105,7 +119,6 @@ Sheet order, drawings and parts lists come from _data/sheets.yml.
       {% endfor %}
 
       {% when 'projects' %}
-      <h2 class="bp-title">{{ nav.title | default: s.title }}</h2>
       <div class="ds-cards">
         {% assign projects = site.projects | sort: "order" %}
         {% for p in projects %}
@@ -120,7 +133,6 @@ Sheet order, drawings and parts lists come from _data/sheets.yml.
       </div>
 
       {% when 'personal' %}
-      <h2 class="bp-title">{{ nav.title | default: s.title }}</h2>
       {% for it in site.data.personal %}
       <article class="ds-entry ds-personal">
         <div>
@@ -140,50 +152,33 @@ Sheet order, drawings and parts lists come from _data/sheets.yml.
       {% assign runner = site.data.runners | first %}
       {% if runner.says %}<p class="ds-lede ds-gap">{% if site.strava != "" %}<a href="{{ site.strava }}">{{ runner.says | markdownify | remove: '<p>' | remove: '</p>' }}</a>{% else %}{{ runner.says | markdownify | remove: '<p>' | remove: '</p>' }}{% endif %}</p>{% endif %}
       {% endcase %}
+      </div>
     </div>
-
-    <aside class="ds-side">
-      <div class="ds-sticky">
-        <div class="ds-dwg">{% include sheets/{{ s.id }}.html %}</div>
-        {% include sheets/{{ s.id }}-controls.html %}
-        <div class="bp-parts ds-parts" role="list" aria-label="Parts list">
-          {% for p in s.parts %}<button type="button" class="bp-part" data-part="{{ p.key }}" data-name="{{ p.name | escape }}" data-spec="{{ p.spec | escape }}" aria-pressed="false"><span class="bp-n">{{ forloop.index }}</span><span>{{ p.name }}</span></button>{% endfor %}
-        </div>
-        <div class="bp-callout" aria-live="polite" data-callout data-t="{{ s.drawing | escape }}" data-s="Hover or tap a numbered part to see what it does.">
-          <p class="bp-callout-t">{{ s.drawing }}</p>
-          <p class="bp-callout-s">Hover or tap a numbered part to see what it does.</p>
+    <div class="im-side">
+      {% if s.notes %}<ol class="im-notes">{% for n in s.notes %}<li>{{ n }}</li>{% endfor %}</ol>{% endif %}
+      <div class="im-tb">
+        <div class="im-tb-row"><span>Scale: {{ s.scale }}</span><span>{{ s.drawing }}</span></div>
+        <div class="im-tb-row im-tb-main">
+          <div class="im-tb-sign"><span>Drawing:</span><em class="im-sig">{{ site.name }}</em></div>
+          <div class="im-tb-title"><i>The portfolio of</i><strong>{{ site.name }}</strong><span>{{ nav.title | default: s.nav }} · {{ site.time | date: "%Y" }}</span></div>
         </div>
       </div>
-    </aside>
-  </div>
-
-  <div class="bp-tb">
-    <div class="bp-notes"><p class="bp-ctl-label">Notes</p><ol>{% for n in s.notes %}<li>{{ n }}</li>{% endfor %}</ol></div>
-    <div class="bp-block">
-      <div class="bp-cell bp-cell-wide"><span>Title</span><strong>{{ s.drawing }}</strong></div>
-      <div class="bp-cell"><span>DWG no.</span>YK-0{{ forloop.index }}</div>
-      <div class="bp-cell"><span>Scale</span>{{ s.scale }}</div>
-      <div class="bp-cell"><span>Units</span>MM</div>
-      <div class="bp-cell"><span>Drawn</span>{{ site.name | upcase }}</div>
-      <div class="bp-cell"><span>Date</span>{{ site.time | date: "%Y.%m" }}</div>
-      <div class="bp-cell"><span>Sheet</span>{{ forloop.index }} of {{ forloop.length | plus: 1 }}</div>
     </div>
   </div>
 </section>
 {% endfor %}
 
-<section class="bp-sheet ds-sheet ds-blog" id="blog">
-  <div class="ds-text ds-text-wide">
-    <p class="bp-kicker">Sheet {{ sheets.size | plus: 1 }} of {{ sheets.size | plus: 1 }} · notes</p>
-    <h2 class="bp-title">Blog</h2>
-    {% if site.posts.size == 0 %}
-    <p class="ds-lede">No posts yet.</p>
-    {% else %}
-    <ul class="ds-rows">
-      {% for post in site.posts limit: 3 %}<li><span class="ds-meta">{{ post.date | date: "%Y.%m.%d" }}</span><a href="{{ post.url | relative_url }}"><p class="ds-row-title">{{ post.title }} →</p>{% if post.description %}<p class="ds-row-sub">{{ post.description }}</p>{% endif %}</a></li>{% endfor %}
-    </ul>
-    <p><a class="bp-more" href="{{ '/blog/' | relative_url }}">All posts →</a></p>
-    {% endif %}
+<section class="bp-sheet im-sheet" id="blog">
+  <div class="im-bottom">
+    <div class="im-box im-specs">
+      <p class="im-kicker">Sheet {{ total }} of {{ total }} · notes</p>
+      <h2 class="im-title">Blog</h2>
+      {% if site.posts.size == 0 %}<p class="im-lede">No posts yet.</p>{% else %}
+      <ul class="ds-rows">
+        {% for post in site.posts limit: 3 %}<li><span class="ds-meta">{{ post.date | date: "%Y.%m.%d" }}</span><a href="{{ post.url | relative_url }}"><p class="ds-row-title">{{ post.title }} →</p>{% if post.description %}<p class="ds-row-sub">{{ post.description }}</p>{% endif %}</a></li>{% endfor %}
+      </ul>
+      <p><a class="bp-more" href="{{ '/blog/' | relative_url }}">All posts →</a></p>{% endif %}
+    </div>
   </div>
 </section>
 

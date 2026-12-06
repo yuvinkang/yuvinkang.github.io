@@ -18,6 +18,8 @@ Conventions inside each drawing:
 import math, os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+import yaml
+SHEETS = {sh['id']: sh for sh in yaml.safe_load(open(os.path.join(ROOT, '_data', 'sheets.yml')))}
 OUT = os.path.join(ROOT, '_includes', 'sheets')
 os.makedirs(OUT, exist_ok=True)
 
@@ -63,13 +65,56 @@ def lead(x, y, tx, ty, label, anchor='start'):
     return (C(x, y, 1.6, 'ar') + L(x, y, tx, ty, 'dm') + L(tx, ty, tx + end, ty, 'dm')
             + T(tx + (2 if anchor == 'start' else -2), ty - 4, label, 'lab s', anchor))
 
-def balloon(key, n, x, y, bx, by):
-    return (f'<g class="pt bl" data-part="{key}">' + C(x, y, 1.6, 'ar') + L(x, y, bx, by, 'dm')
-            + C(bx, by, 10, 'bc') + T(bx, by + 3.6, str(n), 'bt', 'middle') + '</g>')
+ANCH = []   # anchor points collected while a drawing is built; svg() turns them into notes
+
+def balloon(key, n, x, y, bx, by, follow=None):
+    """Mark where a part's note should point. (n, bx, by are kept so old calls still read.)
+    follow: 'car' = moves with the chair carriage; 'off' = moves with its electrode layer."""
+    if not any(a['key'] == key for a in ANCH):
+        ANCH.append(dict(key=key, x=x, y=y, follow=follow))
+    return ''
+
+def notes(sid, w, h, y=0):
+    """Hand-lettered notes in the side margins, each with a leader line to its part,
+    like a 1960s presentation blueprint. Text = part name + spec from _data/sheets.yml."""
+    import textwrap, html
+    parts = {p['key']: p for p in SHEETS.get(sid, {}).get('parts', [])}
+    M, NW, LH, GAP = 250, 214, 13.5, 14
+    out, top, bottom = '', y, y + h
+    for side in ('L', 'R'):
+        items = sorted([a for a in ANCH if (a['x'] < w / 2) == (side == 'L') and a['key'] in parts], key=lambda a: a['y'])
+        blocks, prev = [], -1e9
+        for a in items:
+            p = parts[a['key']]
+            lines = textwrap.wrap((p['name'] + '. ' + p['spec']).upper(), 31)
+            hgt = len(lines) * LH
+            y0 = max(a['y'] - hgt / 2, prev + GAP)
+            blocks.append([a, lines, y0, hgt]); prev = y0 + hgt
+        if blocks and prev > y + h - 4:      # push the stack back up if it runs off the bottom
+            shift = min(prev - (y + h - 4), blocks[0][2] - (y + 4)) if blocks[0][2] > y + 4 else 0
+            for bl in blocks: bl[2] -= shift
+        for a, lines, y0, hgt in blocks:
+            tx = -M + 6 if side == 'L' else w + 36
+            lx = tx + NW + 4 if side == 'L' else tx - 8
+            ly = y0 + 9
+            fol = f' data-follow="{a["follow"]}" data-ax="{f(a["x"])}" data-ay="{f(a["y"])}" data-key="{a["key"]}"' if a['follow'] else ''
+            t = ''.join(f'<tspan x="{f(tx)}" y="{f(y0 + 10 + i * LH)}">{html.escape(l)}</tspan>' for i, l in enumerate(lines))
+            ax = a['x'] + (-60 * 0.3 if a['follow'] == 'car' else 0)   # the carriage starts at X = -60
+            out += (f'<g class="pt nt-g" data-part="{a["key"]}"><text class="nt">{t}</text>'
+                    f'<line class="lead"{fol} x1="{f(lx)}" y1="{f(ly)}" x2="{f(ax)}" y2="{f(a["y"])}"/>'
+                    + C(ax, a['y'], 2.2, 'lead-dot') + '</g>')
+            top, bottom = min(top, y0 - 6), max(bottom, y0 + hgt + 6)
+    return out, (-M, top, w + 2 * M, bottom - top)
 
 def cross(x, y, r): return L(x - r, y, x + r, y, 'cl') + L(x, y - r, x, y + r, 'cl')
 
-def svg(vb, body, label, extra=''):
+def svg(vb, body, label, extra='', sid=None):
+    if sid:
+        x, y, w, h = map(float, vb.split())
+        nb, box = notes(sid, w, h, y)
+        body += nb
+        vb = ' '.join(f(v) for v in box)
+        ANCH.clear()
     return (f'<svg class="bp-svg" viewBox="{vb}" role="img" aria-label="{label}"{extra}>\n{body}\n</svg>\n')
 
 def write(name, html):
@@ -141,7 +186,7 @@ def cover():
     s += G(dimV(470, 514, 392, '(150)', None, 375, left=False), ' id="rv-depth" style="display: none"')
     s += balloon('wheel', 1, 116, 446, 70, 496) + balloon('chassis', 2, 150, 300, 110, 252) + balloon('bay', 3, 300, 306, 300, 262)
     s += balloon('mast', 4, 404, 180, 356, 150) + balloon('probe', 5, 362, 384, 318, 432) + balloon('cam', 6, 470, 330, 494, 284)
-    d2 = svg('0 0 820 560', s, 'Prari rover, side elevation and front view')
+    d2 = svg('0 118 820 442', s, 'Prari rover, side elevation and front view', sid='cover')
     html = ('<div class="bp-views" data-views>\n<div class="bp-view" data-view="2d">' + d2 + '</div>\n'
             '<div class="bp-view" data-view="3d" hidden><canvas class="cad3d" data-cad="rover" width="820" height="560" aria-label="Rotatable 3D wireframe of the Prari rover"></canvas>'
             '<div class="bp-chips bp-cadviews">' + ''.join(f'<button type="button" class="chip" data-cadview="{v}" aria-pressed="{"true" if v == "iso" else "false"}">{v.title()}</button>' for v in ('iso', 'front', 'side', 'top'))
@@ -195,7 +240,7 @@ def profile():
     s += balloon('motor', 1, 430, 66, 592, 56) + balloon('headplate', 2, 520, 122, 600, 112) + balloon('impeller', 3, 446, 280, 600, 250)
     s += balloon('baffle', 4, 498, 330, 600, 320) + balloon('sparger', 5, 440, 431, 600, 430) + balloon('probe', 6, 326, 200, 160, 172)
     s += balloon('jacket', 7, 277, 360, 160, 360) + balloon('vessel', 8, 297, 250, 160, 260) + balloon('valve', 9, 414, 520, 480, 548)
-    write('profile.html', svg('0 0 720 590', s, 'Plant cell bioreactor, section A-A', ' data-br'))
+    write('profile.html', svg('0 0 720 590', s, 'Plant cell bioreactor, section A-A', ' data-br', sid='profile'))
     write('profile-controls.html', controls('VIEW', chips('br-view', [('sec', 'Section A-A'), ('ext', 'Exterior')])))
 
 # ══════════════════════════════════════════════════════════════ 3 RESEARCH — gene gun + ECM detail
@@ -249,7 +294,7 @@ def research():
     s += balloon('helium', 1, 448, 64, 430, 106) + balloon('disk', 2, 218, 92, 40, 98) + balloon('macro', 3, 200, 127, 40, 130)
     s += balloon('screen', 4, 200, 161, 40, 162) + balloon('target', 5, 110, 320, 40, 300) + balloon('chamber', 6, 75, 440, 40, 440)
     s += balloon('vac', 7, 440, 474, 440, 446) + balloon('ecm', 8, 646, 463, 760, 434)
-    write('research.html', svg('0 0 820 560', s, 'Helium biolistic delivery system and ECM scaffold detail', ' data-gg'))
+    write('research.html', svg('0 0 820 560', s, 'Helium biolistic delivery system and ECM scaffold detail', ' data-gg', sid='research'))
     c = controls('RUPTURE DISK', chips('gg-psi', [('1100', '1,100 psi'), ('1350', '1,350 psi')]))
     c += controls('TARGET SHELF', chips('gg-shelf', [('0', 'S1 · 3 cm'), ('1', 'S2 · 6 cm'), ('2', 'S3 · 9 cm'), ('3', 'S4 · 12 cm')], 1))
     c += controls('SCAFFOLD', '<button type="button" class="chip" data-ctl="gg-flip" aria-pressed="false">Flip: basal side up</button>')
@@ -259,15 +304,15 @@ def research():
 def experience():
     def lay(key, inner, off): return part(key, inner, f' data-off="{off}"')
     s = L(300, 36, 300, 330, 'cl')
-    s += lay('stud', P('M288 60 L312 60 L314 66 L314 80 L307 84 L307 96 L330 96 L330 102 L270 102 L270 96 L293 96 L293 84 L286 80 L286 66 Z', 'hx') + balloon('stud', 1, 314, 72, 360, 84), 176)
-    s += lay('backing', R(170, 132, 260, 6) + R(293, 132, 14, 6, 'ln') + T(436, 138, 'PRINTED BACKING', 'lab s') + balloon('backing', 2, 180, 132, 130, 116), 146)
-    s += lay('foam', R(170, 168, 100, 16, 'hx') + R(330, 168, 100, 16, 'hx') + L(170, 184, 270, 184, 'ln ac') + L(330, 184, 430, 184, 'ln ac') + balloon('foam', 3, 180, 176, 130, 170), 116)
-    s += lay('sensor', P('M272 216 L328 216 L328 222 L272 222 Z', 'ln fl') + P('M292 216 L294 204 L306 204 L308 216') + L(274, 219, 326, 219, 'th') + balloon('sensor', 4, 276, 219, 130, 222), 56)
+    s += lay('stud', P('M288 60 L312 60 L314 66 L314 80 L307 84 L307 96 L330 96 L330 102 L270 102 L270 96 L293 96 L293 84 L286 80 L286 66 Z', 'hx') + balloon('stud', 1, 314, 72, 360, 84, follow='off'), 176)
+    s += lay('backing', R(170, 132, 260, 6) + R(293, 132, 14, 6, 'ln') + T(436, 138, 'PRINTED BACKING', 'lab s') + balloon('backing', 2, 180, 132, 130, 116, follow='off'), 146)
+    s += lay('foam', R(170, 168, 100, 16, 'hx') + R(330, 168, 100, 16, 'hx') + L(170, 184, 270, 184, 'ln ac') + L(330, 184, 430, 184, 'ln ac') + balloon('foam', 3, 180, 176, 130, 170, follow='off'), 116)
+    s += lay('sensor', P('M272 216 L328 216 L328 222 L272 222 Z', 'ln fl') + P('M292 216 L294 204 L306 204 L308 216') + L(274, 219, 326, 219, 'th') + balloon('sensor', 4, 276, 219, 130, 222, follow='off'), 56)
     gl = R(264, 248, 72, 20)
     for x in range(270, 334, 8):
         for y in (253, 259, 265): gl += C(x + (y % 2) * 3, y, 1.1, 'th')
-    s += lay('gel', gl + balloon('gel', 5, 266, 258, 130, 262), 32)
-    s += lay('liner', R(160, 300, 280, 4) + P('M440 300 L470 296 L470 308 L440 304', 'ln fl') + T(474, 306, 'PULL TAB', 'lab s') + balloon('liner', 6, 170, 302, 130, 300), 0)
+    s += lay('gel', gl + balloon('gel', 5, 266, 258, 130, 262, follow='off'), 32)
+    s += lay('liner', R(160, 300, 280, 4) + P('M440 300 L470 296 L470 308 L440 304', 'ln fl') + T(474, 306, 'PULL TAB', 'lab s') + balloon('liner', 6, 170, 302, 130, 300, follow='off'), 0)
     s += G(L(270, 102, 270, 300, 'hd') + L(330, 102, 330, 300, 'hd') + L(170, 138, 170, 300, 'hd') + L(430, 138, 430, 300, 'hd'), ' id="el-assy"')
     s += dimH(170, 430, 336, 'Ø(50) OVERALL', 304, 304, above=False) + dimH(264, 336, 364, 'Ø(16) GEL', 300, 300, above=False)
     s += G(lead(312, 70, 380, 56, 'Ø(3.9) STUD'), ' id="el-studlead"') + T(300, 396, 'EXPLODED SECTION  ·  SCALE NTS', 'lab', 'middle', ' id="el-lab"')
@@ -280,7 +325,7 @@ def experience():
     for name, x, y in (('V1', 668, 204), ('V2', 692, 204), ('V3', 714, 218), ('V4', 738, 230), ('V5', 762, 234), ('V6', 784, 238), ('RA', 590, 98), ('LA', 770, 98), ('RL', 604, 316), ('LL', 756, 316)):
         ld += C(x, y, 5, 'ln fl') + C(x, y, 1.6, 'acf') + T(x, y - 8, name, 'lab s', 'middle')
     s += part('leads', ld) + balloon('leads', 7, 784, 238, 808, 278)
-    write('experience.html', svg('0 0 820 410', s, 'ECG electrode, exploded section, and 12-lead placement', ' data-el'))
+    write('experience.html', svg('0 0 820 410', s, 'ECG electrode, exploded section, and 12-lead placement', ' data-el', sid='experience'))
     write('experience-controls.html', controls('ELECTRODE', chips('el-view', [('ex', 'Exploded'), ('as', 'Assembled')])))
 
 # ══════════════════════════════════════════════════════════════ 5 PROJECTS — transfer chair + dispenser (dims from _tools/cad)
@@ -336,7 +381,7 @@ def projects():
     ls = (f'<g id="ch-leg" data-px="{f(pv[0])}" data-py="{f(pv[1])}" transform="rotate(-84 {f(pv[0])} {f(pv[1])})">'
           + R(pv[0] - 4, pv[1], 8, 114) + R(pv[0] - 4, pv[1] + 108, 32, 6) + R(pv[0] - 10, pv[1] + 30, 20, 40) + L(pv[0] - 10, pv[1] + 50, pv[0] + 10, pv[1] + 50, 'th') + '</g>')
     cg += part('legrest', ls + C(pv[0], pv[1], 3.2, 'ln fl'))
-    cg += balloon('seat', 4, px(-120), py(578), px(-150), 222) + balloon('back', 5, px(-260), py(578) - 120, px(-330), 200) + balloon('legrest', 6, px(250), py(400), px(330), 380)
+    cg += balloon('seat', 4, px(-120), py(578), px(-150), 222, 'car') + balloon('back', 5, px(-260), py(578) - 120, px(-330), 200, 'car') + balloon('legrest', 6, px(220), py(552), px(330), 380, 'car')
     s += f'<g id="ch-car" transform="translate({f(-60 * S)} 0)">' + cg + '</g>'
     s += L(px(0), 200, px(0), 500, 'cl') + T(px(0), 196, 'WALL PLANE', 'lab s', 'middle')
     s += dimV(py(560), 480, 300, '560 RIM', px(0) - 2, None) + dimV(py(470), 480, 62, '470', px(-770), None)
@@ -373,7 +418,7 @@ def projects():
     s += T(cx, 552, 'STEP 1 OF 4', 'lab s', 'middle', ' id="dp-step"')
     s += balloon('housing', 7, dx(46), dz(126), 840, 230) + balloon('carousel', 8, cx + 20, cz - 20, 840, 320)
     s += balloon('ratchet', 9, dx(54), dz(30), 840, 430) + balloon('lever', 10, dx(68), dz(60), 840, 380)
-    write('projects.html', svg('0 0 880 560', s, 'Powered bath transfer chair and stepwise-dosing nicotine dispenser', ' data-ch'))
+    write('projects.html', svg('0 0 880 560', s, 'Powered bath transfer chair and stepwise-dosing nicotine dispenser', ' data-ch', sid='projects'))
     c = ('<div class="bp-ctl"><label class="bp-ctl-label" for="ch-travel">SEAT CARRIAGE · X = <span data-ch-x>-60</span> MM</label>'
          '<input id="ch-travel" type="range" min="-520" max="520" step="10" value="-60" data-ctl="ch-travel"></div>\n')
     c += controls('ACTIONS', '<button type="button" class="chip" data-ctl="ch-leg" aria-pressed="true">Leg support raised</button>'
@@ -424,7 +469,7 @@ def personal():
     s += part('bridge', dc)
     s += balloon('scroll', 1, 276, 40, 330, 44) + balloon('board', 2, 272, 220, 360, 196) + balloon('top', 3, 340, 300, 400, 300)
     s += balloon('bridge', 4, 282, 436, 400, 456) + balloon('tail', 5, 276, 500, 360, 520) + balloon('endpin', 6, 263, 556, 330, 562) + balloon('strings', 7, 266, 160, 340, 136)
-    write('personal.html', svg('0 0 800 600', s, 'Double bass, front elevation, with bridge detail', ' data-bs'))
+    write('personal.html', svg('0 0 800 600', s, 'Double bass, front elevation, with bridge detail', ' data-bs', sid='personal'))
     write('personal-controls.html', controls('PLUCK A STRING', ''.join(
         f'<button type="button" class="chip" data-pluck="{n}" data-hz="{hz}">{n} · {hz:.1f} Hz</button>' for n, hz, *_ in strs)))
 
