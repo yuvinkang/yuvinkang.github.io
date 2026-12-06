@@ -936,6 +936,10 @@
       press(elBtns, b);
       var ex = b.getAttribute('data-v') === 'ex';
       $$('[data-el] [data-off]').forEach(function (g) { g.setAttribute('transform', 'translate(0 ' + (ex ? 0 : g.getAttribute('data-off')) + ')'); });
+      $$('[data-el] .lead[data-follow="off"]').forEach(function (l) {
+        var g = $('[data-el] [data-off][data-part="' + l.getAttribute('data-key') + '"]'), off = ex || !g ? 0 : +g.getAttribute('data-off');
+        l.setAttribute('y2', (+l.getAttribute('data-ay') + off).toFixed(1)); var d = l.nextElementSibling; if (d) d.setAttribute('cy', l.getAttribute('y2'));
+      });
       var a = $('#el-assy'); if (a) a.style.display = ex ? '' : 'none';
       var svgEl = $('[data-el]'); if (svgEl) svgEl.classList.toggle('is-as', !ex);
       var l = $('#el-lab'); if (l) l.textContent = (ex ? 'EXPLODED' : 'ASSEMBLED') + ' SECTION  ·  SCALE NTS';
@@ -946,6 +950,7 @@
     r.addEventListener('input', function () {
       var x = +r.value, car = $('#ch-car');
       if (car) car.setAttribute('transform', 'translate(' + (x * 0.3).toFixed(1) + ' 0)');
+      $$('.lead[data-follow="car"]').forEach(function (l) { l.setAttribute('x2', (+l.getAttribute('data-ax') + x * 0.3).toFixed(1)); var d = l.nextElementSibling; if (d) d.setAttribute('cx', l.getAttribute('x2')); });
       $$('#ch-x, [data-ch-x]').forEach(function (e) { e.textContent = x; });
       pin(r, 'drive');
     });
@@ -1193,3 +1198,78 @@
   });
   window.addEventListener('resize', size); window.addEventListener('load', size); size();
 })();
+
+// ═════════════════════════════════════════════════════════════
+// 9. Buttons: a hidden layer whose thin construction lines run past the
+//    edges on hover (style.css), labelled with the button's width in mm.
+// ═════════════════════════════════════════════════════════════
+(function () {
+  if (!document.body.classList.contains('bp')) return;
+  var MM = 25.4 / 96;
+  var skip = '.draft-tool, .folder, .pv button, .gondola, svg button, [data-no-fx]';
+  document.querySelectorAll('.btn, .chip, .bp-btn, .ds-card, button').forEach(function (b) {
+    if (b.matches(skip) || b.querySelector('.fx-l')) return;
+    if (getComputedStyle(b).position === 'static') b.style.position = 'relative';
+    b.classList.add('fx');
+    var l = document.createElement('span'); l.className = 'fx-l'; l.setAttribute('aria-hidden', 'true');
+    l.innerHTML = '<i></i><i></i><i></i><i></i>';
+    b.appendChild(l);
+    function measure() { l.setAttribute('data-w', (b.getBoundingClientRect().width * MM).toFixed(1) + ' mm'); }
+    b.addEventListener('mouseenter', measure); b.addEventListener('focus', measure);
+  });
+})();
+
+// ═════════════════════════════════════════════════════════════
+// 10. Photo folders: hover slides the photo out (CSS); click opens the
+//     viewer, which grows from the folder. Arrows / ← → step through the
+//     folders in the same group; Esc or a click outside closes.
+// ═════════════════════════════════════════════════════════════
+(function () {
+  var folders = Array.prototype.slice.call(document.querySelectorAll('.folder[data-src]'));
+  if (!folders.length) return;
+  var pv = document.createElement('div');
+  pv.className = 'pv'; pv.hidden = true; pv.setAttribute('role', 'dialog'); pv.setAttribute('aria-modal', 'true'); pv.setAttribute('aria-label', 'Photo');
+  pv.innerHTML = '<div class="pv-sheet"><button type="button" class="pv-close" aria-label="Close">×</button>' +
+    '<button type="button" class="pv-btn pv-prev" aria-label="Previous photo">←</button><img class="pv-img" alt="">' +
+    '<button type="button" class="pv-btn pv-next" aria-label="Next photo">→</button>' +
+    '<div class="pv-meta"><div><p class="pv-cap"></p><p class="pv-note"></p></div><span class="pv-count"></span></div></div>';
+  document.body.appendChild(pv);
+  var img = pv.querySelector('.pv-img'), sheet = pv.querySelector('.pv-sheet'), group = [], idx = 0, opener = null;
+  function show(i) {
+    idx = (i + group.length) % group.length;
+    var f = group[idx];
+    img.src = f.getAttribute('data-src'); img.alt = f.getAttribute('data-caption');
+    pv.querySelector('.pv-cap').textContent = f.getAttribute('data-caption');
+    pv.querySelector('.pv-note').textContent = f.getAttribute('data-note') || '';
+    pv.querySelector('.pv-count').textContent = 'PHOTO ' + (idx + 1) + ' / ' + group.length;
+    var multi = group.length > 1;
+    pv.querySelector('.pv-prev').hidden = !multi; pv.querySelector('.pv-next').hidden = !multi;
+  }
+  function open(f) {
+    opener = f;
+    group = folders.filter(function (x) { return x.getAttribute('data-folder-group') === f.getAttribute('data-folder-group'); });
+    show(group.indexOf(f));
+    var r = f.getBoundingClientRect();
+    sheet.style.setProperty('--ox', (r.left + r.width / 2) / innerWidth * 100 + '%');
+    sheet.style.setProperty('--oy', (r.top + r.height / 2) / innerHeight * 100 + '%');
+    pv.hidden = false; requestAnimationFrame(function () { pv.classList.add('open'); });
+    pv.querySelector('.pv-close').focus();
+  }
+  function close() {
+    pv.classList.remove('open');
+    setTimeout(function () { pv.hidden = true; img.removeAttribute('src'); }, 300);
+    if (opener) opener.focus();
+  }
+  folders.forEach(function (f) { f.addEventListener('click', function () { open(f); }); });
+  pv.querySelector('.pv-close').addEventListener('click', close);
+  pv.querySelector('.pv-prev').addEventListener('click', function () { show(idx - 1); });
+  pv.querySelector('.pv-next').addEventListener('click', function () { show(idx + 1); });
+  pv.addEventListener('click', function (e) { if (e.target === pv) close(); });
+  document.addEventListener('keydown', function (e) {
+    if (pv.hidden) return;
+    if (e.key === 'Escape') { e.stopPropagation(); close(); }
+    else if (e.key === 'ArrowLeft') show(idx - 1);
+    else if (e.key === 'ArrowRight') show(idx + 1);
+  }, true);
+})();
+

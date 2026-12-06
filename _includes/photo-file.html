@@ -1,0 +1,12 @@
+{%- comment -%}
+"Photo file" strip at the foot of any page whose front matter lists `photos:`
+(each: src, caption, note). Every photo is a folder that pops open.
+{%- endcomment -%}
+{% if page.photos %}
+<section class="photo-file" aria-label="Photos">
+  <p class="bp-ctl-label">Photo file · open a folder</p>
+  <div class="folders">
+    {% for ph in page.photos %}{% include folder.html src=ph.src caption=ph.caption note=ph.note group="page" %}{% endfor %}
+  </div>
+</section>
+{% endif %}

@@ -1,0 +1,12 @@
+{%- comment -%}
+A photo kept in a folder. Hover (or focus) and the photo slides out;
+click and it opens full size in the viewer, with arrows to the other
+photos in the same group. Behavior: site.js section 10.
+  {% include folder.html src="/assets/..." caption="Label" note="Longer line" group="home" %}
+{%- endcomment -%}
+<button type="button" class="folder" data-folder-group="{{ include.group | default: 'photos' }}" data-src="{{ include.src | relative_url }}" data-caption="{{ include.caption | escape }}" data-note="{{ include.note | escape }}" aria-label="Open photo: {{ include.caption | escape }}">
+  <span class="folder-back" aria-hidden="true"></span>
+  <img class="folder-photo" src="{{ include.src | relative_url }}" alt="" loading="lazy">
+  <span class="folder-front" aria-hidden="true"></span>
+  <span class="folder-tab">{{ include.caption }}</span>
+</button>

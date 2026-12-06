@@ -11,6 +11,10 @@ layout: biolistics
 paper: /assets/files/biolistics-paper.pdf
 authors: "Yuvin Kang, Frances Downey, Carl Ng"
 image: ""
+photos:
+  - src: /assets/images/gallery/biolistic.jpg
+    caption: "Ng Lab, Dublin"
+    note: "Shooting the gene gun at allium samples."
 ---
 
 - Bombarded, stained and counted 31 samples across two target distances at fixed pressure.
