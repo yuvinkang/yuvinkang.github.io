@@ -1,0 +1,192 @@
+{%- comment -%}
+THE DRAWING SET, full version: every sheet carries the complete text of its
+section (from the same data files the original site used) on the left, and
+its drawing on the right. The drawing column sticks while the text scrolls.
+Sheet order, drawings and parts lists come from _data/sheets.yml.
+{%- endcomment -%}
+{% assign sheets = site.data.sheets %}
+{% for s in sheets %}
+{% assign nav = site.data.navigation | where: "id", s.id | first %}
+<section class="bp-sheet ds-sheet" id="{% if s.id == 'cover' %}top{% else %}{{ s.id }}{% endif %}" data-sheet>
+  <div class="ds-body">
+    <div class="ds-text">
+      <p class="bp-kicker">Sheet {{ forloop.index }} of {{ forloop.length | plus: 1 }} · DWG YK-0{{ forloop.index }}</p>
+
+      {% case s.id %}
+      {% when 'cover' %}
+      <h1 class="bp-title bp-name">{{ site.name | split: " " | first }}<br>{{ site.name | split: " " | last }}</h1>
+      {% if site.tagline != "" %}<p class="ds-tagline">{{ site.tagline }}</p>{% endif %}
+      {% if site.intro != "" %}<p class="ds-lede">{{ site.intro }}</p>{% endif %}
+      <div class="bp-actions">
+        <a class="bp-btn bp-btn-solid" href="#profile">About me</a>
+        {% if site.email != "" %}<a class="bp-btn" href="mailto:{{ site.email }}">Email</a>{% endif %}
+        {% if site.linkedin != "" %}<a class="bp-btn" href="{{ site.linkedin }}">LinkedIn</a>{% endif %}
+        {% if site.resume != "" %}<a class="bp-btn" href="{{ site.resume | relative_url }}">Résumé</a>{% endif %}
+        {% if site.data.recruiter %}<button type="button" class="bp-btn" data-rec-on>Recruiter mode</button>{% endif %}
+      </div>
+      {% if site.data.gallery %}
+      <p class="bp-ctl-label ds-gap">Photo log</p>
+      <div class="ds-photos">
+        {% for ph in site.data.gallery %}
+        <figure class="ds-photo"><img src="{{ ph.src | relative_url }}" alt="{{ ph.caption }}" loading="lazy"><figcaption><span>{{ ph.caption }}</span>{{ ph.blurb }}</figcaption></figure>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% when 'profile' %}
+      <h2 class="bp-title">{{ nav.title | default: s.title }}</h2>
+      {% assign p = site.data.profile %}
+      {% for b in p.bio %}
+      <div class="ds-block{% if b.lead %} is-lead{% endif %}">
+        {% if b.dialogue %}
+        <figure class="ds-film">
+          {% for line in b.dialogue %}<p>{{ line | markdownify | remove: '<p>' | remove: '</p>' }}</p>{% endfor %}
+          {% if b.cite %}<figcaption>{{ b.cite }}</figcaption>{% endif %}
+        </figure>
+        {% endif %}
+        <div class="ds-prose">{{ b.text | markdownify }}</div>
+        {% if b.aside == 'quote' and b.note %}<blockquote class="ds-quote">{{ b.note }}</blockquote>{% endif %}
+        {% if b.aside == 'galantamine' and s.galantamine %}
+        <ol class="ds-steps">{% for g in s.galantamine %}<li><span>0{{ forloop.index }}</span>{{ g | markdownify | remove: '<p>' | remove: '</p>' }}</li>{% endfor %}</ol>
+        {% endif %}
+      </div>
+      {% endfor %}
+      {% if p.education %}
+      <p class="bp-ctl-label ds-gap">Education</p>
+      <ul class="ds-rows">
+        {% for e in p.education %}
+        <li><span class="ds-meta">{{ e.dates }}</span><div><p class="ds-row-title">{{ e.school }}</p>{% if e.degree %}<p class="ds-row-sub">{{ e.degree }}</p>{% endif %}
+          {% if e.details %}<ul class="ds-bullets">{% for d in e.details %}<li>{{ d | markdownify | remove: '<p>' | remove: '</p>' }}</li>{% endfor %}</ul>{% endif %}</div></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      {% if p.awards %}
+      <p class="bp-ctl-label ds-gap">Awards</p>
+      <ul class="ds-rows">
+        {% for a in p.awards %}<li><span class="ds-meta">{{ a.date }}</span><p class="ds-row-plain">{{ a.name | markdownify | remove: '<p>' | remove: '</p>' }}</p></li>{% endfor %}
+      </ul>
+      {% endif %}
+      {% if site.data.journey %}
+      <p class="bp-ctl-label ds-gap">Where</p>
+      <ol class="ds-route">
+        {% for st in site.data.journey.stops %}<li><p class="ds-row-title">{{ st.place }}</p><span class="ds-meta">{{ st.years }}</span><p class="ds-row-sub">{{ st.note }}</p></li>{% endfor %}
+      </ol>
+      {% endif %}
+      {% if site.data.timeline %}
+      <p class="bp-ctl-label ds-gap">Personal history</p>
+      <ul class="ds-rows">
+        {% for t in site.data.timeline %}<li><span class="ds-meta">{{ t.year }}</span><p class="ds-row-plain">{{ t.text }}</p></li>{% endfor %}
+      </ul>
+      {% endif %}
+
+      {% when 'research' %}
+      <h2 class="bp-title">{{ nav.title | default: s.title }}</h2>
+      {% assign r = site.data.research %}
+      {% if r.interests %}<p class="ds-lede">{{ r.interests }}</p>{% endif %}
+      {% for e in r.entries %}
+      <article class="ds-entry">
+        <p class="ds-meta">{{ e.dates }}</p>
+        <h3 class="ds-entry-title">{% if e.link and e.link != "" %}<a href="{% if e.link contains "://" %}{{ e.link }}{% else %}{{ e.link | relative_url }}{% endif %}">{{ e.title }} →</a>{% else %}{{ e.title }}{% endif %}</h3>
+        <p class="ds-org">{{ e.lab }}{% if e.location %} · {{ e.location }}{% endif %}</p>
+        {% if e.summary %}<p class="ds-summary">{{ e.summary | markdownify | remove: '<p>' | remove: '</p>' }}</p>{% endif %}
+        {% if e.highlights %}<ul class="ds-bullets">{% for h in e.highlights %}<li>{{ h | markdownify | remove: '<p>' | remove: '</p>' }}</li>{% endfor %}</ul>{% endif %}
+      </article>
+      {% endfor %}
+
+      {% when 'experience' %}
+      <h2 class="bp-title">{{ nav.title | default: s.title }}</h2>
+      {% if site.resume != "" %}<p class="ds-lede"><a href="{{ site.resume | relative_url }}">Download résumé (PDF) ↗</a></p>{% endif %}
+      {% for job in site.data.experience %}
+      <article class="ds-entry">
+        <p class="ds-meta">{{ job.dates }}</p>
+        <h3 class="ds-entry-title">{% if job.link and job.link != "" %}<a href="{% if job.link contains "://" %}{{ job.link }}{% else %}{{ job.link | relative_url }}{% endif %}">{{ job.role }} →</a>{% else %}{{ job.role }}{% endif %}</h3>
+        <p class="ds-org">{{ job.organization }}{% if job.location %} · {{ job.location }}{% endif %}</p>
+        {% if job.summary %}<p class="ds-summary">{{ job.summary | markdownify | remove: '<p>' | remove: '</p>' }}</p>{% endif %}
+        {% if job.highlights %}<ul class="ds-bullets">{% for h in job.highlights %}<li>{{ h | markdownify | remove: '<p>' | remove: '</p>' }}</li>{% endfor %}</ul>{% endif %}
+      </article>
+      {% endfor %}
+
+      {% when 'projects' %}
+      <h2 class="bp-title">{{ nav.title | default: s.title }}</h2>
+      <div class="ds-cards">
+        {% assign projects = site.projects | sort: "order" %}
+        {% for p in projects %}
+        <a class="ds-card" href="{{ p.url | relative_url }}">
+          <span class="ds-meta">{{ p.year }}</span>
+          <span class="ds-card-title">{{ p.title }}</span>
+          {% if p.summary %}<span class="ds-card-body">{{ p.summary }}</span>{% endif %}
+          {% if p.tags %}<span class="ds-tags">{% for t in p.tags %}<span>{{ t }}</span>{% endfor %}</span>{% endif %}
+          <span class="ds-more">Read more →</span>
+        </a>
+        {% endfor %}
+      </div>
+
+      {% when 'personal' %}
+      <h2 class="bp-title">{{ nav.title | default: s.title }}</h2>
+      {% for it in site.data.personal %}
+      <article class="ds-entry ds-personal">
+        <div>
+          <p class="ds-meta">0{{ forloop.index }}</p>
+          <h3 class="ds-entry-title">{{ it.title }}</h3>
+          <div class="ds-prose">{{ it.text | markdownify }}</div>
+        </div>
+        {% if it.image and it.image != '' %}<figure class="ds-photo ds-photo-side"><img src="{{ it.image | relative_url }}" alt="{{ it.caption | default: it.title }}" loading="lazy">{% if it.caption %}<figcaption>{{ it.caption }}</figcaption>{% endif %}</figure>{% endif %}
+      </article>
+      {% endfor %}
+      {% if site.data.now %}
+      <p class="bp-ctl-label ds-gap">Right now</p>
+      <ul class="ds-rows">
+        {% for n in site.data.now %}<li><span class="ds-meta">{{ n.label }}</span><p class="ds-row-plain">{{ n.text | markdownify | remove: '<p>' | remove: '</p>' }}</p></li>{% endfor %}
+      </ul>
+      {% endif %}
+      {% assign runner = site.data.runners | first %}
+      {% if runner.says %}<p class="ds-lede ds-gap">{% if site.strava != "" %}<a href="{{ site.strava }}">{{ runner.says | markdownify | remove: '<p>' | remove: '</p>' }}</a>{% else %}{{ runner.says | markdownify | remove: '<p>' | remove: '</p>' }}{% endif %}</p>{% endif %}
+      {% endcase %}
+    </div>
+
+    <aside class="ds-side">
+      <div class="ds-sticky">
+        <div class="ds-dwg">{% include sheets/{{ s.id }}.html %}</div>
+        {% include sheets/{{ s.id }}-controls.html %}
+        <div class="bp-parts ds-parts" role="list" aria-label="Parts list">
+          {% for p in s.parts %}<button type="button" class="bp-part" data-part="{{ p.key }}" data-name="{{ p.name | escape }}" data-spec="{{ p.spec | escape }}" aria-pressed="false"><span class="bp-n">{{ forloop.index }}</span><span>{{ p.name }}</span></button>{% endfor %}
+        </div>
+        <div class="bp-callout" aria-live="polite" data-callout data-t="{{ s.drawing | escape }}" data-s="Hover or tap a numbered part to see what it does.">
+          <p class="bp-callout-t">{{ s.drawing }}</p>
+          <p class="bp-callout-s">Hover or tap a numbered part to see what it does.</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="bp-tb">
+    <div class="bp-notes"><p class="bp-ctl-label">Notes</p><ol>{% for n in s.notes %}<li>{{ n }}</li>{% endfor %}</ol></div>
+    <div class="bp-block">
+      <div class="bp-cell bp-cell-wide"><span>Title</span><strong>{{ s.drawing }}</strong></div>
+      <div class="bp-cell"><span>DWG no.</span>YK-0{{ forloop.index }}</div>
+      <div class="bp-cell"><span>Scale</span>{{ s.scale }}</div>
+      <div class="bp-cell"><span>Units</span>MM</div>
+      <div class="bp-cell"><span>Drawn</span>{{ site.name | upcase }}</div>
+      <div class="bp-cell"><span>Date</span>{{ site.time | date: "%Y.%m" }}</div>
+      <div class="bp-cell"><span>Sheet</span>{{ forloop.index }} of {{ forloop.length | plus: 1 }}</div>
+    </div>
+  </div>
+</section>
+{% endfor %}
+
+<section class="bp-sheet ds-sheet ds-blog" id="blog">
+  <div class="ds-text ds-text-wide">
+    <p class="bp-kicker">Sheet {{ sheets.size | plus: 1 }} of {{ sheets.size | plus: 1 }} · notes</p>
+    <h2 class="bp-title">Blog</h2>
+    {% if site.posts.size == 0 %}
+    <p class="ds-lede">No posts yet.</p>
+    {% else %}
+    <ul class="ds-rows">
+      {% for post in site.posts limit: 3 %}<li><span class="ds-meta">{{ post.date | date: "%Y.%m.%d" }}</span><a href="{{ post.url | relative_url }}"><p class="ds-row-title">{{ post.title }} →</p>{% if post.description %}<p class="ds-row-sub">{{ post.description }}</p>{% endif %}</a></li>{% endfor %}
+    </ul>
+    <p><a class="bp-more" href="{{ '/blog/' | relative_url }}">All posts →</a></p>
+    {% endif %}
+  </div>
+</section>
+
+{% if site.data.recruiter %}{% include recruiter.html %}{% endif %}

@@ -1193,3 +1193,29 @@
   });
   window.addEventListener('resize', size); window.addEventListener('load', size); size();
 })();
+
+// ═════════════════════════════════════════════════════════════
+// 9. Button animations: one hidden layer per button; the look comes from
+//    body.look-a / -b / -c in style.css. A click in look c draws a compass ring.
+// ═════════════════════════════════════════════════════════════
+(function () {
+  if (!/\blook-[abc]\b/.test(document.body.className)) return;
+  var MM = 25.4 / 96, ring = document.body.classList.contains('look-c');
+  var sel = '.btn, .chip, .bp-btn, .bp-nav a, .ds-card, button';
+  var skip = '.gondola, .draft-tool, .lightbox button, svg button, [data-no-fx]';
+  document.querySelectorAll(sel).forEach(function (b) {
+    if (b.matches(skip) || b.querySelector('.fx-l')) return;
+    if (getComputedStyle(b).position === 'static') b.style.position = 'relative';
+    b.classList.add('fx');
+    var l = document.createElement('span'); l.className = 'fx-l'; l.setAttribute('aria-hidden', 'true');
+    l.innerHTML = '<i></i><i></i><i></i><i></i>';
+    b.appendChild(l);
+    function measure() { var r = b.getBoundingClientRect(); l.setAttribute('data-w', (r.width * MM).toFixed(1) + ' mm'); l.setAttribute('data-h', (r.height * MM).toFixed(1) + ' mm'); }
+    b.addEventListener('mouseenter', measure); b.addEventListener('focus', measure);
+    if (ring) b.addEventListener('pointerdown', function (e) {
+      var r = b.getBoundingClientRect(), s = document.createElement('span');
+      s.className = 'fx-ring'; s.style.left = (e.clientX - r.left) + 'px'; s.style.top = (e.clientY - r.top) + 'px';
+      b.appendChild(s); setTimeout(function () { s.remove(); }, 750);
+    });
+  });
+})();

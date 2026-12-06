@@ -79,6 +79,11 @@
   - CONCEPT DRAWING. DIMENSIONS IN ( ) ARE NOMINAL FOR A 5 L BENCH VESSEL.
   - GALANTAMINE IS PRODUCED IN NARCISSUS GLANDULAR TRICHOMES; THIS VESSEL IS THE CELL-CULTURE ROUTE.
   - HATCHED FACES ARE CUT BY SECTION PLANE A-A.
+  galantamine:
+  - "Daffodil — *Narcissus* makes galantamine itself."
+  - "It collects in glandular trichomes on the leaf."
+  - "Extraction from the plant, at the mercy of the season."
+  - "In cell culture, the supply stops depending on weather."
 - id: research
   nav: Research
   title: Research
