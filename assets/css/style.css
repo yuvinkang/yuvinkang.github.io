@@ -1663,3 +1663,31 @@ h1.im-title { font-size: clamp(34px, 3.6vw, 46px); letter-spacing: .08em; }
   .im-specs { padding: 16px 16px 20px; }
   .im-tb-title strong { font-size: 24px; }
 }
+
+/* Lettering: one minimal serif (Spectral) throughout; tracked capitals for
+   headings, labels, buttons and drawing notes; sentence case for body text. */
+:root { --hand: "Spectral", Georgia, "Times New Roman", serif; --title: "Spectral", Georgia, serif; }
+body.bp { font-family: var(--hand); font-style: normal; text-transform: none; letter-spacing: .005em; font-weight: 300; }
+body.bp b, body.bp strong { font-weight: 500; text-decoration: none; }
+.im-title, .im-box-title, .im-tb-row:first-child > span, .im-tb-sign > span, .im-tb-title strong, .im-tb-title span, .pv-cap, .bp-mark { font-family: var(--title); font-weight: 400; font-style: normal; }
+.im-title { font-weight: 300; letter-spacing: .14em; }
+.im-tb-title i { font-family: var(--title); font-style: italic; font-weight: 300; text-transform: none; letter-spacing: .02em; }
+.im-tb-title strong { font-weight: 300; letter-spacing: .12em; }
+.im-kicker, .bp-ctl-label, .bp-nav, .bp-zones, .chip, .bp-btn, .draft-tool, .draft-read, .folder-tab, .pv-count, .bp-foot, .ds-meta, .ds-more, .ds-tags span, .im-notes, .bp-hint { font-family: var(--hand); font-style: normal; text-transform: uppercase; letter-spacing: .14em; font-weight: 400; }
+.chip, .bp-btn { font-size: 11.5px; }
+.bp-nav { font-size: 12px; }
+.im-notes { font-size: 11px; line-height: 1.7; letter-spacing: .06em; }
+.im-lede { font-size: 17px; font-weight: 300; font-style: italic; text-transform: none; }
+.im-specs :is(.ds-entry-title, .ds-row-title, .ds-card-title, .ds-org, .ds-steps span, .ds-film figcaption) { font-style: normal; letter-spacing: .02em; }
+.im-specs .ds-entry-title, .im-specs .ds-card-title { font-size: 19px; font-weight: 400; }
+.im-specs .ds-org { font-style: italic; font-size: 14px; }
+.im-specs .ds-prose p, .im-specs .ds-summary, .im-specs .ds-bullets, .im-specs .ds-row-plain, .im-specs .ds-row-sub { font-size: 16px; line-height: 1.65; font-weight: 300; }
+.im-specs .ds-block.is-lead .ds-prose p { font-size: 17.5px; }
+.im-specs .ds-film p { font-size: 20px; font-weight: 300; }
+.bp-svg .nt { font: 400 10px var(--hand); font-style: normal; letter-spacing: .07em; }
+.bp-svg .lab { font: 400 10px var(--hand); font-style: normal; letter-spacing: .05em; }
+.bp-svg .lab.s { font-size: 9px; }
+.im-parts .bp-part { font: 300 14px var(--hand); font-style: normal; text-transform: none; letter-spacing: 0; }
+.draft-layer text { font: 400 11px var(--hand); font-style: normal; }
+.im-title, .im-box-title, .im-tb-row:first-child > span, .im-tb-sign > span, .im-tb-title strong, .im-tb-title span, .im-specs .ds-entry-title, .im-specs .ds-card-title { text-transform: uppercase; }
+.im-specs .ds-entry-title, .im-specs .ds-card-title { font-size: 16px; letter-spacing: .1em; }
