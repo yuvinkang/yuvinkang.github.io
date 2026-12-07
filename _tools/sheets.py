@@ -155,10 +155,11 @@ def cover():
     s = R(335, GY, 70, 48, 'ea') + L(40, GY, 500, GY) + L(530, GY, 810, GY)
     for x in range(46, 500, 14): s += L(x, GY, x - 6, GY + 6, 'th')
     for x in range(536, 810, 14): s += L(x, GY, x - 6, GY + 6, 'th')
+    pr0 = None
     body = PG([(122, 299), (450, 299), (470, 316), (470, 358), (122, 358)]) + L(122, 306, 452, 306, 'th') + L(122, 350, 470, 350, 'th')
     body += R(140, 312, 58, 36, 'hd') + T(169, 334, 'BATT 24V', 'lab s', 'middle')
     for x in (132, 210, 352, 460): body += C(x, 303, 1.4, 'th')
-    s += part('chassis', body)
+    s += '{SHAFT}' + part('chassis', body)
     bay = R(214, 304, 132, 48) + R(220, 310, 120, 36, 'th')
     for x, y in ((219, 309), (341, 309), (219, 347), (341, 347)): bay += C(x, y, 1.8)
     bay += L(214, 328, 208, 328) + L(346, 328, 352, 328) + T(280, 332, 'SOIL PROBE', 'lab', 'middle', ' id="rv-mod"')
@@ -168,9 +169,22 @@ def cover():
     m += R(414, 160, 30, 12) + L(414, 166, 444, 166, 'th') + L(429, 152, 429, 160) + C(429, 151, 2.2)
     m += L(436, 230, 446, 230, 'th') + L(436, 260, 446, 260, 'th') + L(446, 225, 446, 265)
     s += part('mast', m)
-    pr = R(358, 358, 20, 34) + L(358, 368, 378, 368, 'th') + R(362, 392, 12, 8)
-    pr += R(365, 400, 6, 32, 'ln fl', ' id="rv-rod"') + PG([(365, 432), (371, 432), (368, 442)], 'ln fl', ' id="rv-tip"') + C(368, 380, 2.2, 'th')
+    # soil probe: the shaft runs up inside the housing (drawn first, so the chassis covers its top);
+    # site.js slides #rv-shaft down 62 units (= 7–12 cm at 1:12 with the tip cone) and runs the reading.
+    sh = R(365, 338, 6, 94, 'ln fl') + PG([(365, 432), (371, 432), (368, 442)], 'ln fl')
+    sh += R(365.6, 424, 4.8, 6, 'th', ' id="rv-win"')                                   # sapphire window
+    sh += L(365, 408, 371, 408, 'th') + L(365, 414, 371, 414, 'th') + L(365, 418, 371, 418, 'th')  # ion-selective bands
+    pr0 = G(sh, ' id="rv-shaft"')
+    pr = R(358, 358, 20, 34) + L(358, 368, 378, 368, 'th') + R(362, 392, 12, 8) + C(368, 380, 2.2, 'th')
+    nir = ''.join(f'<path class="nir" style="--i:{i}" d="M{368 + 6 + 8 * i} {489 - 6 - 6 * i} A {8 + 8 * i} {8 + 8 * i} 0 0 1 {368 + 6 + 8 * i} {489 + 6 + 6 * i}"/>' for i in range(3))
+    nir += ''.join(f'<path class="nir" style="--i:{i}" d="M{368 - 6 - 8 * i} {489 - 6 - 6 * i} A {8 + 8 * i} {8 + 8 * i} 0 0 0 {368 - 6 - 8 * i} {489 + 6 + 6 * i}"/>' for i in range(3))
+    ions = ''.join(f'<circle class="ion" style="--i:{i}; --dx:{dx}px" cx="{368 + dx}" cy="{y0}" r="1.6"/>' for i, (dx, y0) in enumerate([(-22, 474), (20, 478), (-16, 482), (24, 474), (-26, 480), (18, 483)]))
+    rd = (L(330, 478, 318, 482, 'lead') + L(338, 489, 318, 494, 'lead')
+          + T(314, 485, 'ION-SELECTIVE · NO₃⁻, pH', 'lab s rv-rd', 'end') + T(314, 497, 'NIR · SAPPHIRE WINDOW', 'lab s rv-rd', 'end')
+          + T(314, 511, 'READING · UNDER 40 S', 'lab s rv-rd rv-rd-t', 'end'))
+    pr += G(nir + ions + rd, ' class="rv-sense" aria-hidden="true"')
     s += part('probe', pr)
+    s = s.replace('{SHAFT}', part('probe', pr0))
     for cx in (170, 424):
         s += part('wheel', L(cx - 6, 358, cx - 4, 395) + L(cx + 6, 358, cx + 4, 395))
     s += part('wheel', wheel(170, 408) + wheel(424, 408))
@@ -187,7 +201,7 @@ def cover():
     s += dimH(122, 470, 132, '(1180)', 299, 316) + dimV(160, 470, 512, '(1050)', 444, 486, left=False)
     s += dimV(358, 470, 268, '(380) CLEARANCE', 350, None) + dimH(170, 424, 528, '(860) WHEELBASE', 470, 470, above=False)
     s += lead(128, 372, 64, 330, 'Ø(420) TIRE') + dimH(567, 773, 498, '(700) TRACK', 470, 470) + dimH(548, 792, 524, '(830)', 470, 470, above=False)
-    s += G(dimV(470, 514, 392, '(150)', None, 375, left=False), ' id="rv-depth" style="display: none"')
+    s += G(dimV(470, 504, 392, '7–12 CM', None, 375, left=False), ' id="rv-depth" style="display: none"')
     s += balloon('wheel', 1, 116, 446, 70, 496) + balloon('chassis', 2, 150, 300, 110, 252) + balloon('bay', 3, 300, 306, 300, 262)
     s += balloon('mast', 4, 404, 180, 356, 150) + balloon('probe', 5, 362, 384, 318, 432) + balloon('cam', 6, 470, 330, 494, 284)
     d2 = svg('0 118 820 442', s, 'Prari rover, side elevation and front view', sid='cover')
@@ -196,9 +210,7 @@ def cover():
             '<div class="bp-chips bp-cadviews">' + ''.join(f'<button type="button" class="chip" data-cadview="{v}" aria-pressed="{"true" if v == "iso" else "false"}">{v.title()}</button>' for v in ('iso', 'front', 'side', 'top'))
             + '</div><p class="bp-hint">Drag to rotate · double-click to reset</p></div>\n</div>\n')
     write('cover.html', html)
-    mods = [('SOIL PROBE', 'Soil probe'), ('REGROWTH SCAN', 'Regrowth scanner'), ('IMAGING', 'Imaging'), ('SPECTRAL', 'Spectral'), ('EXT. BATTERY', 'Extended battery')]
     c = controls('VIEW', chips('view', [('2d', '2D drawing'), ('3d', '3D model · rotate')]))
-    c += controls('SIDE-BAY MODULE', chips('rv-mod', mods))
     c += controls('SOIL PROBE', '<button type="button" class="chip" data-ctl="rv-probe" aria-pressed="false">Deploy probe</button>')
     write('cover-controls.html', c)
 
@@ -376,15 +388,16 @@ def projects():
     seat = R(px(-200), py(578), S * 400, S * 26) + R(px(-14), py(552), 28, 6)
     for x in range(-160, 170, 40): seat += L(px(x), py(574), px(x), py(556), 'th')
     seat += C(px(0), py(545), 4) + T(px(0) + 8, py(545) + 3, '8 × 45°', 'lab s')
-    cg += part('seat', seat)
+    tg = part('seat', seat)
     bkx = px(-200)
     bk = PG([(bkx, py(578)), (bkx - 14, py(578) - 144), (bkx - 6, py(578) - 144), (bkx + 8, py(578))]) + C(bkx + 2, py(578) - 6, 4) + C(bkx + 2, py(578) - 6, 8, 'th')
     bk += R(bkx - 2, py(578) - 72, px(80) - bkx, 6) + L(px(60), py(578) - 66, px(60), py(578)) + C(bkx + 4, py(578) - 69, 2.6)
-    cg += part('back', bk)
+    tg += part('back', bk)
     pv = (px(200), py(552))
     ls = (f'<g id="ch-leg" data-px="{f(pv[0])}" data-py="{f(pv[1])}" transform="rotate(-84 {f(pv[0])} {f(pv[1])})">'
           + R(pv[0] - 4, pv[1], 8, 114) + R(pv[0] - 4, pv[1] + 108, 32, 6) + R(pv[0] - 10, pv[1] + 30, 20, 40) + L(pv[0] - 10, pv[1] + 50, pv[0] + 10, pv[1] + 50, 'th') + '</g>')
-    cg += part('legrest', ls + C(pv[0], pv[1], 3.2, 'ln fl'))
+    tg += part('legrest', ls + C(pv[0], pv[1], 3.2, 'ln fl'))
+    cg += f'<g id="ch-turn" data-cx="{f(px(0))}">' + tg + '</g>'   # site.js 11 turns the seat about its post as you scroll
     cg += balloon('seat', 4, px(-120), py(578), px(-150), 222, 'car') + balloon('back', 5, px(-260), py(578) - 120, px(-330), 200, 'car') + balloon('legrest', 6, px(220), py(552), px(330), 380, 'car')
     s += f'<g id="ch-car" transform="translate({f(-60 * S)} 0)">' + cg + '</g>'
     s += L(px(0), 200, px(0), 500, 'cl') + T(px(0), 196, 'WALL PLANE', 'lab s', 'middle')

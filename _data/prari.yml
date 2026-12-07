@@ -25,7 +25,7 @@ design:
 modules:
   - name: "Soil probe"
     short: "Soil conditions and sampling"
-    detail: "A linear actuator pushes moisture, pH and nitrate sensors into the ground at every stop."
+    detail: "A linear actuator pushes the probe 7–12 cm into the soil at every stop. NIR through a sapphire window reads organic matter, carbon, total nitrogen and texture; ion-selective sensors read nitrate and pH; a TEROS 12 adds moisture."
     x: 24.6
     y: 25.9
   - name: "Regrowth scanner"

@@ -873,15 +873,21 @@
       pin(b, 'bay');
     });
   });
-  // cover: soil probe
+  // cover: soil probe — the shaft drives into the soil, then the NIR window and
+  // ion-selective bands read (CSS: .rv-on moves #rv-shaft, .rv-read runs the waves and ions)
+  var rvT = 0;
   ctl('rv-probe').forEach(function (b) {
     b.addEventListener('click', function () {
-      var on = b.getAttribute('aria-pressed') !== 'true', y2 = on ? 504 : 432;
+      var on = b.getAttribute('aria-pressed') !== 'true', svg = $('#rv-shaft') && $('#rv-shaft').ownerSVGElement;
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
       b.textContent = on ? 'Retract probe' : 'Deploy probe';
-      var rod = $('#rv-rod'), tip = $('#rv-tip'), dep = $('#rv-depth');
-      if (rod) rod.setAttribute('height', y2 - 400);
-      if (tip) tip.setAttribute('points', '365,' + y2 + ' 371,' + y2 + ' 368,' + (y2 + 10));
+      var dep = $('#rv-depth');
+      clearTimeout(rvT);
+      if (svg) {
+        svg.classList.toggle('rv-on', on);
+        if (!on) svg.classList.remove('rv-read');
+        else rvT = setTimeout(function () { svg.classList.add('rv-read'); }, 1300);
+      }
       if (dep) dep.style.display = on ? '' : 'none';
       cad.forEach(function (c) { c.state.probe = on; c.draw(); });
       pin(b, 'probe');
@@ -1303,8 +1309,22 @@
     var svg = sh.querySelector('.bp-svg');
     if (svg && !reduce) prepare(svg);
     var keys = Array.prototype.map.call(sh.querySelectorAll('.bp-part'), function (b) { return b.getAttribute('data-part'); });
-    return { sh: sh, svg: svg, shown: reduce ? 1 : 0, keys: keys, last: null, meter: sh.querySelector('[data-meter]') };
+    return { sh: sh, svg: svg, shown: reduce ? 1 : 0, keys: keys, last: null, meter: sh.querySelector('[data-meter]'), chair: !!sh.querySelector('#ch-car') };
   });
+  // projects sheet: the transfer chair rides the rails as you read, then the seat
+  // turns about its post (shown as the side view foreshortening through 180°)
+  var chRange = document.getElementById('ch-travel');
+  function chairScroll(p) {
+    var car = document.getElementById('ch-car'), turn = document.getElementById('ch-turn');
+    if (!car) return;
+    var t = clamp(p / .75), x = Math.round((-520 + 1040 * (t * t * (3 - 2 * t))) / 10) * 10;
+    var a = clamp((p - .55) / .35) * Math.PI, sx = Math.cos(a);
+    car.setAttribute('transform', 'translate(' + (x * 0.3).toFixed(1) + ' 0)');
+    document.querySelectorAll('.lead[data-follow="car"]').forEach(function (l) { l.setAttribute('x2', (+l.getAttribute('data-ax') + x * 0.3).toFixed(1)); var d = l.nextElementSibling; if (d) d.setAttribute('cx', l.getAttribute('x2')); });
+    document.querySelectorAll('#ch-x, [data-ch-x]').forEach(function (e) { e.textContent = x; });
+    if (chRange) chRange.value = x;
+    if (turn) { var cx = +turn.getAttribute('data-cx'); turn.setAttribute('transform', 'translate(' + cx + ' 0) scale(' + (Math.abs(sx) < .04 ? .04 * (sx < 0 ? -1 : 1) : sx).toFixed(3) + ' 1) translate(' + (-cx) + ' 0)'); }
+  }
   function frame() {
     var H = window.innerHeight, busy = false;
     items.forEach(function (it) {
@@ -1318,6 +1338,7 @@
       var read = Math.max(0, H * .45 - r.top), p = clamp(read / Math.max(1, r.height - H * .3));
       it.sh.style.setProperty('--p', p.toFixed(4));
       if (it.meter) it.meter.textContent = '(' + Math.round(Math.min(read, r.height) * MM) + ') READ';
+      if (it.chair) chairScroll(p);
       if (it.keys.length && it.sh.autoShow && p > .02 && p < .999) {
         var k = it.keys[Math.min(it.keys.length - 1, Math.floor(p * it.keys.length))];
         if (k !== it.last) { it.last = k; it.sh.autoShow(k); }
@@ -1329,5 +1350,36 @@
   window.addEventListener('scroll', kick, { passive: true });
   window.addEventListener('resize', kick);
   kick();
+})();
+
+// ═════════════════════════════════════════════════════════════
+// 12. Part pop-outs: a part with `pop:` in _data/sheets.yml gets a box
+//     (.bp-pop[data-pop=key], rendered in drawing-set.html) that opens beside
+//     the part while it is hovered or focused in the drawing.
+// ═════════════════════════════════════════════════════════════
+(function () {
+  document.querySelectorAll('.bp-pop[data-pop]').forEach(function (pop) {
+    var dwg = pop.closest('.im-dwg'), key = pop.getAttribute('data-pop'), hide = 0;
+    if (!dwg) return;
+    var targets = dwg.querySelectorAll('.bp-svg [data-part="' + key + '"]');
+    function place() {
+      var box = dwg.getBoundingClientRect(), r = null;
+      targets.forEach(function (t) { if (!t.classList.contains('nt-g')) { var q = t.getBoundingClientRect(); if (q.width) r = q; } });
+      if (!r) return;
+      var w = pop.offsetWidth, h = pop.offsetHeight, x = r.right - box.left + 14, y = r.top - box.top + r.height / 2 - h / 2;
+      if (x + w > box.width) x = r.left - box.left - w - 14;
+      pop.style.left = Math.max(0, x) + 'px';
+      pop.style.top = Math.max(0, Math.min(y, box.height - h)) + 'px';
+    }
+    function open() { clearTimeout(hide); place(); pop.classList.add('is-open'); }
+    function close() { hide = setTimeout(function () { pop.classList.remove('is-open'); }, 160); }
+    targets.forEach(function (t) {
+      t.addEventListener('mouseenter', open); t.addEventListener('mouseleave', close);
+      t.addEventListener('click', open);
+    });
+    pop.addEventListener('mouseenter', function () { clearTimeout(hide); });
+    pop.addEventListener('mouseleave', close);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') pop.classList.remove('is-open'); });
+  });
 })();
 
