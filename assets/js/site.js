@@ -1309,8 +1309,22 @@
     var svg = sh.querySelector('.bp-svg');
     if (svg && !reduce) prepare(svg);
     var keys = Array.prototype.map.call(sh.querySelectorAll('.bp-part'), function (b) { return b.getAttribute('data-part'); });
-    return { sh: sh, svg: svg, shown: reduce ? 1 : 0, keys: keys, last: null, meter: sh.querySelector('[data-meter]') };
+    return { sh: sh, svg: svg, shown: reduce ? 1 : 0, keys: keys, last: null, meter: sh.querySelector('[data-meter]'), chair: !!sh.querySelector('#ch-car') };
   });
+  // projects sheet: the transfer chair rides the rails as you read, then the seat
+  // turns about its post (shown as the side view foreshortening through 180°)
+  var chRange = document.getElementById('ch-travel');
+  function chairScroll(p) {
+    var car = document.getElementById('ch-car'), turn = document.getElementById('ch-turn');
+    if (!car) return;
+    var t = clamp(p / .75), x = Math.round((-520 + 1040 * (t * t * (3 - 2 * t))) / 10) * 10;
+    var a = clamp((p - .55) / .35) * Math.PI, sx = Math.cos(a);
+    car.setAttribute('transform', 'translate(' + (x * 0.3).toFixed(1) + ' 0)');
+    document.querySelectorAll('.lead[data-follow="car"]').forEach(function (l) { l.setAttribute('x2', (+l.getAttribute('data-ax') + x * 0.3).toFixed(1)); var d = l.nextElementSibling; if (d) d.setAttribute('cx', l.getAttribute('x2')); });
+    document.querySelectorAll('#ch-x, [data-ch-x]').forEach(function (e) { e.textContent = x; });
+    if (chRange) chRange.value = x;
+    if (turn) { var cx = +turn.getAttribute('data-cx'); turn.setAttribute('transform', 'translate(' + cx + ' 0) scale(' + (Math.abs(sx) < .04 ? .04 * (sx < 0 ? -1 : 1) : sx).toFixed(3) + ' 1) translate(' + (-cx) + ' 0)'); }
+  }
   function frame() {
     var H = window.innerHeight, busy = false;
     items.forEach(function (it) {
@@ -1324,6 +1338,7 @@
       var read = Math.max(0, H * .45 - r.top), p = clamp(read / Math.max(1, r.height - H * .3));
       it.sh.style.setProperty('--p', p.toFixed(4));
       if (it.meter) it.meter.textContent = '(' + Math.round(Math.min(read, r.height) * MM) + ') READ';
+      if (it.chair) chairScroll(p);
       if (it.keys.length && it.sh.autoShow && p > .02 && p < .999) {
         var k = it.keys[Math.min(it.keys.length - 1, Math.floor(p * it.keys.length))];
         if (k !== it.last) { it.last = k; it.sh.autoShow(k); }

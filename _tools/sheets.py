@@ -388,15 +388,16 @@ def projects():
     seat = R(px(-200), py(578), S * 400, S * 26) + R(px(-14), py(552), 28, 6)
     for x in range(-160, 170, 40): seat += L(px(x), py(574), px(x), py(556), 'th')
     seat += C(px(0), py(545), 4) + T(px(0) + 8, py(545) + 3, '8 × 45°', 'lab s')
-    cg += part('seat', seat)
+    tg = part('seat', seat)
     bkx = px(-200)
     bk = PG([(bkx, py(578)), (bkx - 14, py(578) - 144), (bkx - 6, py(578) - 144), (bkx + 8, py(578))]) + C(bkx + 2, py(578) - 6, 4) + C(bkx + 2, py(578) - 6, 8, 'th')
     bk += R(bkx - 2, py(578) - 72, px(80) - bkx, 6) + L(px(60), py(578) - 66, px(60), py(578)) + C(bkx + 4, py(578) - 69, 2.6)
-    cg += part('back', bk)
+    tg += part('back', bk)
     pv = (px(200), py(552))
     ls = (f'<g id="ch-leg" data-px="{f(pv[0])}" data-py="{f(pv[1])}" transform="rotate(-84 {f(pv[0])} {f(pv[1])})">'
           + R(pv[0] - 4, pv[1], 8, 114) + R(pv[0] - 4, pv[1] + 108, 32, 6) + R(pv[0] - 10, pv[1] + 30, 20, 40) + L(pv[0] - 10, pv[1] + 50, pv[0] + 10, pv[1] + 50, 'th') + '</g>')
-    cg += part('legrest', ls + C(pv[0], pv[1], 3.2, 'ln fl'))
+    tg += part('legrest', ls + C(pv[0], pv[1], 3.2, 'ln fl'))
+    cg += f'<g id="ch-turn" data-cx="{f(px(0))}">' + tg + '</g>'   # site.js 11 turns the seat about its post as you scroll
     cg += balloon('seat', 4, px(-120), py(578), px(-150), 222, 'car') + balloon('back', 5, px(-260), py(578) - 120, px(-330), 200, 'car') + balloon('legrest', 6, px(220), py(552), px(330), 380, 'car')
     s += f'<g id="ch-car" transform="translate({f(-60 * S)} 0)">' + cg + '</g>'
     s += L(px(0), 200, px(0), 500, 'cl') + T(px(0), 196, 'WALL PLANE', 'lab s', 'middle')
