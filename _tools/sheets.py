@@ -108,8 +108,12 @@ def notes(sid, w, h, y=0):
 
 def cross(x, y, r): return L(x - r, y, x + r, y, 'cl') + L(x, y - r, x, y + r, 'cl')
 
+NOTES = False   # True puts each part's note in the side margins on a leader line (the Dec 2026 Imperial layout)
+
 def svg(vb, body, label, extra='', sid=None):
-    if sid:
+    if sid and not NOTES:
+        ANCH.clear()
+    elif sid:
         x, y, w, h = map(float, vb.split())
         nb, box = notes(sid, w, h, y)
         body += nb

@@ -1703,3 +1703,74 @@ body.bp { font-weight: 300; letter-spacing: 0; }
 .im-specs .ds-entry-title, .im-specs .ds-card-title { font-weight: 400; letter-spacing: .08em; font-size: 15px; }
 .bp-svg .nt { font-weight: 400; font-size: 9.6px; letter-spacing: .06em; }
 body.bp .im-specs .ds-meta, body.bp .im-specs .ds-org { font-style: normal; }
+
+/* ═════════════════════════════════════════════════════════════
+   SHEET LAYOUT, GRID AND SCROLL ANIMATION (Dec 2026)
+   Text (intro + SPECIFICATIONS + notes) on the left; the drawing, its
+   controls, a callout, the parts and the title block pinned on the right.
+   As a sheet scrolls in, its drawing plots itself left to right (site.js 11
+   sets --d on the svg and --o per line); the callout steps through the parts
+   as you read; a dimension line between the columns measures how far you
+   have read (--p on the sheet).
+   ═════════════════════════════════════════════════════════════ */
+html {
+  background-image:
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(20, 10, 60, .35)),
+    linear-gradient(rgba(255, 255, 255, .10) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .10) 1px, transparent 1px),
+    linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: auto, 100px 100px, 100px 100px, 20px 20px, 20px 20px, 220px 220px;
+  background-attachment: fixed, scroll, scroll, scroll, scroll, scroll;
+}
+.im-sheet { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); position: relative; background: rgba(57, 43, 140, .55); }
+.im-main { display: flex; flex-direction: column; gap: 22px; padding: 30px 30px 32px 32px; min-width: 0; }
+.im-intro { flex: none; }
+.im-main .im-specs { padding: 20px 28px 26px; }
+.im-aside { padding: 30px 30px 32px 30px; min-width: 0; }
+.im-stick { position: sticky; top: 84px; display: flex; flex-direction: column; gap: 14px; }
+.im-stick .im-ctl { justify-content: flex-start; flex: none; gap: 8px 20px; }
+.im-stick .im-dwg { padding: 0; border: 1px solid rgba(240, 238, 255, .22); }
+.im-stick .im-dwg .bp-svg { max-height: 46vh; }
+.im-callout { border: 1px solid var(--bp-ink); box-shadow: inset 0 0 0 3px var(--bp), inset 0 0 0 4px var(--bp-thin); padding: 12px 16px; min-height: 84px; background: transparent; }
+.im-callout .bp-callout-t { color: var(--bp-hi); }
+.im-callout .bp-callout-s { font-size: 14.5px; line-height: 1.5; }
+.im-stick .im-parts { display: flex; flex-direction: row; flex-wrap: wrap; gap: 4px; padding: 0; }
+.im-stick .im-parts .bp-part { width: auto; min-height: 30px; padding: 3px 9px 3px 4px; border: 1px solid rgba(240, 238, 255, .3); font: 400 11px var(--hand); letter-spacing: .1em; text-transform: uppercase; gap: 7px; }
+.im-stick .bp-pn { white-space: nowrap; }
+.im-stick .bp-ps { display: none; }
+.im-stick .bp-n { width: 18px; height: 18px; font-size: 9px; }
+.im-aside { display: flex; flex-direction: column; gap: 22px; }
+.im-track { flex: 1 1 auto; }
+.im-aside > .im-tb { margin: 0; flex: none; }
+.im-main .im-notes { margin: 0; }
+
+/* dimension line between the columns: grows as you read */
+.im-meter { position: absolute; top: 0; bottom: 0; left: 52.5%; width: 0; pointer-events: none; }
+.im-meter::before { content: ""; position: absolute; left: -.5px; top: 0; bottom: 0; border-left: 1px dashed rgba(240, 238, 255, .22); }
+.im-meter i { position: absolute; left: -.5px; top: 0; width: 1px; height: calc(var(--p, 0) * 100%); background: var(--bp-hi); }
+.im-meter i::before, .im-meter i::after { content: ""; position: absolute; left: -4px; width: 0; height: 0; border-left: 4.5px solid transparent; border-right: 4.5px solid transparent; }
+.im-meter i::before { top: 0; border-bottom: 9px solid var(--bp-hi); }
+.im-meter i::after { bottom: 0; border-top: 9px solid var(--bp-hi); }
+.im-meter b { position: absolute; top: calc(var(--p, 0) * 100%); left: 8px; transform: translateY(-50%) rotate(-90deg); transform-origin: left center; font: 400 10px var(--hand); letter-spacing: .12em; color: var(--bp-hi); white-space: nowrap; opacity: calc(var(--p, 0) * 6); }
+
+/* the drawing plots itself (only once site.js has prepared it) */
+.bp-svg[data-draw] :is(.ln, .th, .dm, .lead) { stroke-dasharray: 1; stroke-dashoffset: calc(1 - clamp(0, (var(--d, 1) - var(--o, 0)) * 2.4, 1)); }
+.bp-svg[data-draw] :is(.hd, .cl, .hx, .ea, .ar, .acf, .lab, text, .lead-dot) { opacity: clamp(0, (var(--d, 1) - var(--o, 0)) * 3, 1); }
+.bp-svg[data-draw] .fl { fill-opacity: clamp(0, (var(--d, 1) - var(--o, 0)) * 4, 1); }
+
+@media (max-width: 1000px) {
+  .im-sheet { display: flex; flex-direction: column; }
+  .im-main { display: contents; }
+  .im-intro { order: 1; margin: 22px 18px 0; }
+  .im-aside { order: 2; padding: 18px; }
+  .im-main .im-specs { order: 3; margin: 0 18px 18px; }
+  .im-main .im-notes { order: 4; margin: 0 18px 22px; }
+  .im-stick { position: static; }
+  .im-meter { display: none; }
+  .im-stick .im-parts { flex-direction: column; }
+  .im-stick .im-parts .bp-part { display: grid; grid-template-columns: 22px 8.5em 1fr; column-gap: 10px; align-items: start; text-transform: none; letter-spacing: 0; font-size: 14px; padding: 8px 4px; border: 0; border-top: 1px dashed rgba(240, 238, 255, .3); }
+  .im-stick .bp-pn { white-space: normal; font-weight: 500; margin-right: 6px; text-transform: uppercase; letter-spacing: .08em; font-size: 11.5px; }
+  .im-stick .bp-ps { display: inline; }
+}

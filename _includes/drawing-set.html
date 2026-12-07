@@ -9,7 +9,7 @@ title block. Sheet order and drawings come from _data/sheets.yml.
 {% for s in sheets %}
 {% assign nav = site.data.navigation | where: "id", s.id | first %}
 <section class="bp-sheet im-sheet" id="{% if s.id == 'cover' %}top{% else %}{{ s.id }}{% endif %}" data-sheet>
-  <div class="im-head">
+  <div class="im-main">
     <div class="im-box im-intro">
       <p class="im-kicker">Sheet {{ forloop.index }} of {{ total }} · DWG YK-0{{ forloop.index }}</p>
       {% if s.id == 'cover' %}
@@ -28,16 +28,6 @@ title block. Sheet order and drawings come from _data/sheets.yml.
       {% if s.id == 'research' and site.data.research.interests %}<p class="im-lede">{{ site.data.research.interests }}</p>{% endif %}
       {% endif %}
     </div>
-    <div class="im-ctl">{% include sheets/{{ s.id }}-controls.html %}</div>
-  </div>
-
-  <div class="im-dwg">{% include sheets/{{ s.id }}.html %}</div>
-
-  <div class="bp-parts im-parts" role="list" aria-label="Parts list">
-    {% for p in s.parts %}<button type="button" class="bp-part" data-part="{{ p.key }}" data-name="{{ p.name | escape }}" data-spec="{{ p.spec | escape }}" aria-pressed="false"><span class="bp-n">{{ forloop.index }}</span><span><b>{{ p.name }}.</b> {{ p.spec }}</span></button>{% endfor %}
-  </div>
-
-  <div class="im-bottom">
     <div class="im-box im-specs">
       <p class="im-box-title">{% if s.id == 'cover' %}Photo log · open a folder{% else %}Specifications{% endif %}</p>
       <div class="im-spec-body">
@@ -154,8 +144,21 @@ title block. Sheet order and drawings come from _data/sheets.yml.
       {% endcase %}
       </div>
     </div>
-    <div class="im-side">
       {% if s.notes %}<ol class="im-notes">{% for n in s.notes %}<li>{{ n }}</li>{% endfor %}</ol>{% endif %}
+  </div>
+  <span class="im-meter" aria-hidden="true"><i></i><b data-meter></b></span>
+  <aside class="im-aside">
+    <div class="im-track"><div class="im-stick">
+    <div class="im-ctl">{% include sheets/{{ s.id }}-controls.html %}</div>
+  <div class="im-dwg">{% include sheets/{{ s.id }}.html %}</div>
+      <div class="bp-callout im-callout" aria-live="polite" data-callout data-t="{{ s.drawing | escape }}" data-s="Scroll to step through the parts, or hover or tap one.">
+        <p class="bp-callout-t">{{ s.drawing }}</p>
+        <p class="bp-callout-s">Scroll to step through the parts, or hover or tap one.</p>
+      </div>
+  <div class="bp-parts im-parts" role="list" aria-label="Parts list">
+    {% for p in s.parts %}<button type="button" class="bp-part" data-part="{{ p.key }}" data-name="{{ p.name | escape }}" data-spec="{{ p.spec | escape }}" aria-pressed="false"><span class="bp-n">{{ forloop.index }}</span><span class="bp-pn">{{ p.name }}</span><span class="bp-ps">{{ p.spec }}</span></button>{% endfor %}
+  </div>
+    </div></div>
       <div class="im-tb">
         <div class="im-tb-row"><span>Scale: {{ s.scale }}</span><span>{{ s.drawing }}</span></div>
         <div class="im-tb-row im-tb-main">
@@ -163,8 +166,7 @@ title block. Sheet order and drawings come from _data/sheets.yml.
           <div class="im-tb-title"><i>The portfolio of</i><strong>{{ site.name }}</strong><span>{{ nav.title | default: s.nav }} · {{ site.time | date: "%Y" }}</span></div>
         </div>
       </div>
-    </div>
-  </div>
+  </aside>
 </section>
 {% endfor %}
 
