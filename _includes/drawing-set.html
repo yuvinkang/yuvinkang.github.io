@@ -151,7 +151,7 @@ title block. Sheet order and drawings come from _data/sheets.yml.
     <div class="im-track"><div class="im-stick">
     <div class="im-ctl">{% include sheets/{{ s.id }}-controls.html %}</div>
   <div class="im-dwg">{% include sheets/{{ s.id }}.html %}{% for p in s.parts %}{% if p.pop %}
-    <div class="bp-pop" data-pop="{{ p.key }}" role="note"><p class="bp-pop-t">{{ p.pop.title }}</p><ul>{% for l in p.pop.lines %}<li>{{ l | markdownify | remove: '<p>' | remove: '</p>' | strip }}</li>{% endfor %}</ul></div>{% endif %}{% endfor %}</div>
+    <div class="bp-pop" data-pop="{{ p.key }}{% for k in p.pop.also %} {{ k }}{% endfor %}" role="note"><p class="bp-pop-t">{{ p.pop.title }}</p><ul>{% for l in p.pop.lines %}<li>{{ l | markdownify | remove: '<p>' | remove: '</p>' | strip }}</li>{% endfor %}</ul></div>{% endif %}{% endfor %}</div>
       <div class="bp-callout im-callout" aria-live="polite" data-callout data-t="{{ s.drawing | escape }}" data-s="Scroll to step through the parts, or hover or tap one.">
         <p class="bp-callout-t">{{ s.drawing }}</p>
         <p class="bp-callout-s">Scroll to step through the parts, or hover or tap one.</p>

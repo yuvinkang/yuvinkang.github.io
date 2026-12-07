@@ -79,10 +79,10 @@ def notes(sid, w, h, y=0):
     like a 1960s presentation blueprint. Text = part name + spec from _data/sheets.yml."""
     import textwrap, html
     parts = {p['key']: p for p in SHEETS.get(sid, {}).get('parts', [])}
-    M, NW, LH, GAP = 170, 156, 18, 10
+    M, NW, LH, GAP = 190, 176, 18, 10
     out, top, bottom = '', y, y + h
     for side in ('L', 'R'):
-        items = sorted([a for a in ANCH if (a['x'] < w / 2) == (side == 'L') and a['key'] in parts], key=lambda a: a['y'])
+        items = sorted([a for a in ANCH if a.get('side', 'L' if a['x'] < w / 2 else 'R') == side and a['key'] in parts], key=lambda a: a['y'])
         blocks, prev = [], -1e9
         for a in items:
             p = parts[a['key']]
@@ -152,59 +152,76 @@ def wheel(cx, cy):
 
 def cover():
     GY = 470
-    s = R(335, GY, 70, 48, 'ea') + L(40, GY, 500, GY) + L(530, GY, 810, GY)
+    s = R(240, GY, 80, 40, 'ea') + L(40, GY, 500, GY)
     for x in range(46, 500, 14): s += L(x, GY, x - 6, GY + 6, 'th')
-    for x in range(536, 810, 14): s += L(x, GY, x - 6, GY + 6, 'th')
-    pr0 = None
     body = PG([(122, 299), (450, 299), (470, 316), (470, 358), (122, 358)]) + L(122, 306, 452, 306, 'th') + L(122, 350, 470, 350, 'th')
     body += R(140, 312, 58, 36, 'hd') + T(169, 334, 'BATT 24V', 'lab s', 'middle')
     for x in (132, 210, 352, 460): body += C(x, 303, 1.4, 'th')
-    s += '{SHAFT}' + part('chassis', body)
+    # side elevation: the soil-probe module hangs in a well at the balance point; the three tools are
+    # drawn before the chassis so it covers their tops. site.js moves #rv-shaft by --rv x 46 (= 7.5 cm at 1:12).
+    sh = R(262, 318, 4, 124, 'ln fl') + PG([(262, 442), (266, 438), (266, 442)], 'ln fl')             # NIR probe, bevelled tip
+    sh += R(275, 318, 4, 124, 'ln fl') + L(275, 439, 279, 439, 'th')                                 # electrode probe, crown
+    sh += R(292, 318, 3, 96, 'ln fl') + R(287, 414, 13, 10, 'ln fl') + L(289, 424, 289, 440) + L(293.5, 424, 293.5, 440) + L(298, 424, 298, 440)  # TEROS 12
+    s += G(part('probe', sh), ' id="rv-shaft"')
+    s += part('chassis', body)
     bay = R(214, 304, 132, 48) + R(220, 310, 120, 36, 'th')
     for x, y in ((219, 309), (341, 309), (219, 347), (341, 347)): bay += C(x, y, 1.8)
-    bay += L(214, 328, 208, 328) + L(346, 328, 352, 328) + T(280, 332, 'SOIL PROBE', 'lab', 'middle', ' id="rv-mod"')
+    bay += T(310, 332, 'PROBE WELL', 'lab s', 'middle') + L(280, 352, 280, 358, 'th')
     s += part('bay', bay)
     s += part('cam', R(458, 318, 12, 24) + L(461, 321, 467, 339, 'th') + L(461, 329, 466, 339, 'th') + C(464, 312, 2.2))
     m = R(422, 200, 14, 99) + R(400, 172, 58, 28) + L(400, 186, 458, 186, 'th') + R(452, 178, 6, 16) + C(410, 193, 2) + C(420, 193, 2)
     m += R(414, 160, 30, 12) + L(414, 166, 444, 166, 'th') + L(429, 152, 429, 160) + C(429, 151, 2.2)
     m += L(436, 230, 446, 230, 'th') + L(436, 260, 446, 260, 'th') + L(446, 225, 446, 265)
     s += part('mast', m)
-    # soil probe: the shaft runs up inside the housing (drawn first, so the chassis covers its top);
-    # site.js slides #rv-shaft down 62 units (= 7–12 cm at 1:12 with the tip cone) and runs the reading.
-    sh = R(365, 338, 6, 94, 'ln fl') + PG([(365, 432), (371, 432), (368, 442)], 'ln fl')
-    sh += R(365.6, 424, 4.8, 6, 'th', ' id="rv-win"')                                   # sapphire window
-    sh += L(365, 408, 371, 408, 'th') + L(365, 414, 371, 414, 'th') + L(365, 418, 371, 418, 'th')  # ion-selective bands
-    pr0 = G(sh, ' id="rv-shaft"')
-    pr = R(358, 358, 20, 34) + L(358, 368, 378, 368, 'th') + R(362, 392, 12, 8) + C(368, 380, 2.2, 'th')
-    nir = ''.join(f'<path class="nir" style="--i:{i}" d="M{368 + 6 + 8 * i} {489 - 6 - 6 * i} A {8 + 8 * i} {8 + 8 * i} 0 0 1 {368 + 6 + 8 * i} {489 + 6 + 6 * i}"/>' for i in range(3))
-    nir += ''.join(f'<path class="nir" style="--i:{i}" d="M{368 - 6 - 8 * i} {489 - 6 - 6 * i} A {8 + 8 * i} {8 + 8 * i} 0 0 0 {368 - 6 - 8 * i} {489 + 6 + 6 * i}"/>' for i in range(3))
-    ions = ''.join(f'<circle class="ion" style="--i:{i}; --dx:{dx}px" cx="{368 + dx}" cy="{y0}" r="1.6"/>' for i, (dx, y0) in enumerate([(-22, 474), (20, 478), (-16, 482), (24, 474), (-26, 480), (18, 483)]))
-    rd = (L(330, 478, 318, 482, 'lead') + L(338, 489, 318, 494, 'lead')
-          + T(314, 485, 'ION-SELECTIVE · NO₃⁻, pH', 'lab s rv-rd', 'end') + T(314, 497, 'NIR · SAPPHIRE WINDOW', 'lab s rv-rd', 'end')
-          + T(314, 511, 'READING · UNDER 40 S', 'lab s rv-rd rv-rd-t', 'end'))
-    pr += G(nir + ions + rd, ' class="rv-sense" aria-hidden="true"')
-    s += part('probe', pr)
-    s = s.replace('{SHAFT}', part('probe', pr0))
     for cx in (170, 424):
         s += part('wheel', L(cx - 6, 358, cx - 4, 395) + L(cx + 6, 358, cx + 4, 395))
     s += part('wheel', wheel(170, 408) + wheel(424, 408))
-    fv = PG([(596, 299), (744, 299), (744, 358), (596, 358)]) + L(596, 306, 744, 306, 'th') + L(596, 350, 744, 350, 'th')
-    fv += R(663, 200, 14, 99) + R(640, 172, 60, 28) + L(640, 186, 700, 186, 'th') + R(655, 160, 30, 12) + L(670, 152, 670, 160) + C(670, 151, 2.2)
-    fv += R(652, 178, 36, 12, 'th') + C(658, 184, 3.5) + C(682, 184, 3.5) + R(588, 304, 8, 48) + R(744, 304, 8, 48)
-    fv += R(662, 358, 16, 34) + R(667, 392, 6, 40)
-    for x0 in (548, 754):
-        fv += R(x0, 346, 38, 124)
-        for y in range(352, 466, 9): fv += L(x0 + 3, y, x0 + 35, y, 'th')
-    fv += L(586, 408, 596, 408) + L(744, 408, 754, 408) + R(586, 403, 10, 10) + R(744, 403, 10, 10)
-    fv += L(670, 140, 670, 490, 'cl') + L(567, 330, 567, 490, 'cl') + L(773, 330, 773, 490, 'cl')
-    s += fv + T(296, 552, 'SIDE ELEVATION', 'lab', 'middle') + T(670, 552, 'FRONT VIEW', 'lab', 'middle')
+
+    # DETAIL C: the soil-probe module (current design), nominal scale ~0.9 unit/mm.
+    # #rv-car (carriage + spectrometer + three tools) moves down --rv x 88 units.
+    gy, C0 = 440, 250
+    d = R(590, gy, 200, 72, 'ea') + L(530, gy, 806, gy)
+    for x in range(536, 806, 14): d += L(x, gy, x - 6, gy + 6, 'th')
+    st = R(546, 154, 24, 276, 'ln') + L(549, 154, 549, 430, 'th') + L(567, 154, 567, 430, 'th') + L(558, 150, 558, 434, 'cl')
+    for y in range(160, 428, 6): st += L(554, y, 562, y + 3, 'th')                          # ball screw
+    st += R(544, 128, 28, 26) + L(544, 141, 572, 141, 'th') + R(552, 121, 12, 7) + T(558, 145, 'M', 'lab s', 'middle')
+    st += R(540, 430, 36, 8)
+    d += part('stage', st)
+    fr = R(596, 404, 8, 8, 'hx') + R(619, 404, 55, 8, 'hx') + R(689, 404, 13, 8, 'hx') + L(596, 404, 702, 404) + L(596, 412, 702, 412)
+    d += part('nir', fr)
+    Y = lambda y: C0 + y
+    car = part('stage', R(552, Y(-14), 12, 14) + R(570, Y(-8), 14, 8, 'ln fl') + L(573, Y(-4), 581, Y(-4), 'th'))
+    car += part('stage', R(570, Y(0), 200, 8) + L(564, Y(-7), 570, Y(-7)))
+    nir = R(596, Y(-34), 50, 34) + T(621, Y(-15), 'NIR SPEC', 'lab s', 'middle') + R(652, Y(-18), 18, 18) + T(661, Y(-22), 'LAMP', 'lab s', 'middle')
+    nir += PG([(606, Y(8)), (617, Y(8)), (617, Y(159)), (606, Y(170))])
+    nir += P(f'M{f(609)} {f(Y(0))} L{f(609)} {f(Y(163))}', 'hd') + P(f'M{f(661)} {f(Y(0))} L{f(661)} {f(Y(4))} Q{f(661)} {f(Y(14))} {f(614)} {f(Y(20))} L{f(614)} {f(Y(160))}', 'hd')
+    nir += L(607.5, Y(168.5), 615.5, Y(160.5), 'ln') + PG([(608.8, Y(166.2)), (613.2, Y(161.8)), (614.6, Y(163.2)), (610.2, Y(167.6))], 'th', ' id="rv-win"')
+    car += part('nir', nir)
+    ise = R(676, Y(8), 11, 152) + R(675, Y(158), 13, 12) + L(679.5, Y(164), 679.5, Y(170), 'th') + L(683.5, Y(164), 683.5, Y(170), 'th')
+    ise += C(679, Y(166.5), 1, 'th') + C(684, Y(166.5), 1, 'th') + L(676, Y(150), 687, Y(150), 'th')
+    car += part('ise', ise)
+    te = R(748, Y(8), 6, 64) + R(736, Y(72), 30, 30) + L(736, Y(80), 766, Y(80), 'th') + T(751, Y(92), 'T12', 'lab s', 'middle')
+    for x in (741, 751, 761): te += PG([(x - 1.2, Y(102)), (x + 1.2, Y(102)), (x, Y(152))])
+    car += part('teros', te)
+    # the reading, shown once the tools are in (site.js adds .rv-read)
+    wx, wy = 611.5, Y(164.5) + 88
+    sense = ''.join(f'<path class="nir" style="--i:{i}" d="M{f(wx + 6 + 7 * i)} {f(wy)} A {6 + 7 * i} {6 + 7 * i} 0 0 1 {f(wx)} {f(wy + 6 + 7 * i)}"/>' for i in range(3))
+    tx, ty = 681.5, Y(170) + 88
+    sense += ''.join(f'<circle class="ion" style="--i:{i}; --dx:{dx}px" cx="{f(tx + dx)}" cy="{f(ty + dy)}" r="1.5"/>' for i, (dx, dy) in enumerate([(-14, 2), (13, 4), (-10, 7), (16, 0), (-17, 5), (11, 8)]))
+    sense += (T(592, 522, 'NIR · ORGANIC MATTER, C, TOTAL N, TEXTURE', 'lab s rv-rd') + T(592, 533, 'ISE · NITRATE, pH', 'lab s rv-rd')
+              + T(592, 544, 'TEROS 12 · MOISTURE, EC, TEMP.', 'lab s rv-rd') + T(806, 533, 'READING · UNDER 40 S', 'lab s rv-rd rv-rd-t', 'end'))
+    d += G(car, ' id="rv-car"') + G(sense, ' class="rv-sense" aria-hidden="true"')
+    d += G(dimV(gy, gy + 68, 700, '7.5 CM', 690, None, left=False), ' id="rv-depth" class="rv-dim"')
+    d += T(698, 557, 'DETAIL C · SOIL PROBE MODULE · NTS', 'lab', 'middle')
+    s += d + T(296, 552, 'SIDE ELEVATION', 'lab', 'middle')
     s += dimH(122, 470, 132, '(1180)', 299, 316) + dimV(160, 470, 512, '(1050)', 444, 486, left=False)
-    s += dimV(358, 470, 268, '(380) CLEARANCE', 350, None) + dimH(170, 424, 528, '(860) WHEELBASE', 470, 470, above=False)
-    s += lead(128, 372, 64, 330, 'Ø(420) TIRE') + dimH(567, 773, 498, '(700) TRACK', 470, 470) + dimH(548, 792, 524, '(830)', 470, 470, above=False)
-    s += G(dimV(470, 504, 392, '7–12 CM', None, 375, left=False), ' id="rv-depth" style="display: none"')
-    s += balloon('wheel', 1, 116, 446, 70, 496) + balloon('chassis', 2, 150, 300, 110, 252) + balloon('bay', 3, 300, 306, 300, 262)
-    s += balloon('mast', 4, 404, 180, 356, 150) + balloon('probe', 5, 362, 384, 318, 432) + balloon('cam', 6, 470, 330, 494, 284)
-    d2 = svg('0 118 820 442', s, 'Prari rover, side elevation and front view', sid='cover')
+    s += dimV(358, 470, 340, '(380) CLEARANCE', 350, None) + dimH(170, 424, 528, '(860) WHEELBASE', 470, 470, above=False)
+    s += lead(128, 372, 64, 330, 'Ø(420) TIRE')
+    s += balloon('wheel', 1, 116, 446, 70, 496) + balloon('chassis', 2, 150, 300, 110, 252) + balloon('bay', 3, 330, 306, 300, 262)
+    s += balloon('mast', 4, 404, 180, 356, 150) + balloon('probe', 5, 264, 400, 318, 432) + balloon('cam', 6, 470, 330, 494, 284)
+    ANCH[-1]['side'] = 'L'
+    s += balloon('stage', 7, 572, 140, 0, 0) + balloon('nir', 8, 646, C0 - 20, 0, 0) + balloon('ise', 9, 687, 340, 0, 0) + balloon('teros', 10, 766, 330, 0, 0)
+    d2 = svg('0 118 820 442', s, 'Prari rover side elevation, with Detail C of the soil-probe module', sid='cover')
     html = ('<div class="bp-views" data-views>\n<div class="bp-view" data-view="2d">' + d2 + '</div>\n'
             '<div class="bp-view" data-view="3d" hidden><canvas class="cad3d" data-cad="rover" width="820" height="560" aria-label="Rotatable 3D wireframe of the Prari rover"></canvas>'
             '<div class="bp-chips bp-cadviews">' + ''.join(f'<button type="button" class="chip" data-cadview="{v}" aria-pressed="{"true" if v == "iso" else "false"}">{v.title()}</button>' for v in ('iso', 'front', 'side', 'top'))
@@ -228,12 +245,14 @@ def profile():
     inner = L(300, 172, 500, 172, 'th') + PG([(466, 164), (478, 164), (472, 172)]) + L(468, 176, 476, 176, 'th') + L(470, 179, 474, 179, 'th')
     inner += part('baffle', R(302, 176, 8, 250) + R(490, 176, 8, 250) + L(306, 176, 306, 426, 'cl') + L(494, 176, 494, 426, 'cl'))
     imp = R(397, 112, 6, 290)
-    for y in (272, 382):
-        imp += R(389, y - 7, 22, 14) + PG([(411, y - 5), (447, y + 5), (447, y + 12), (411, y + 2)]) + PG([(389, y - 5), (353, y + 5), (353, y + 12), (389, y + 2)]) + C(400, y, 2)
+    for y in (272, 382):   # blades in .br-bl: site.js 11 turns them with the scroll (side-view foreshortening about the shaft)
+        imp += R(389, y - 7, 22, 14) + G(PG([(411, y - 5), (447, y + 5), (447, y + 12), (411, y + 2)]) + PG([(389, y - 5), (353, y + 5), (353, y + 12), (389, y + 2)]), ' class="br-bl"') + C(400, y, 2)
     inner += part('impeller', imp)
     sp = P('M470 130 L470 420 Q470 428 462 428 L350 428') + P('M476 130 L476 420 Q476 434 462 434 L350 434')
     for x in range(356, 460, 12): sp += C(x, 431, 1.6, 'acf')
-    for x in range(360, 456, 16): sp += C(x, 418 - (x % 3) * 6, 2.2, 'th') + C(x + 6, 404 - (x % 5) * 5, 1.6, 'th')
+    bub = ''
+    for x in range(360, 456, 16): bub += C(x, 418 - (x % 3) * 6, 2.2, 'th') + C(x + 6, 404 - (x % 5) * 5, 1.6, 'th')
+    sp += G(bub, ' class="br-bub"') + G(bub, ' class="br-bub br-bub2"')   # two copies rise in turn as you scroll
     inner += part('sparger', sp)
     pr = ''
     for x, lab in ((330, 'pH'), (446, 'DO')):

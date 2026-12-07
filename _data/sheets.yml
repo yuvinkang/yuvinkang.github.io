@@ -24,28 +24,42 @@
     name: Base rover chassis
     spec: 'Drive, power and navigation: RTK GPS for centimeter-level navigation and a 24 V battery.'
   - key: bay
-    name: Side-bay module
-    spec: Module bay on the base rover; shown with the soil-probe module.
+    name: Probe module well
+    spec: The soil-probe module sits in a well through the deck at the rover's balance point, so the rover's weight holds the probes down.
   - key: mast
     name: Sensor mast and RTK GPS
     spec: Top sensor housing for navigation and crop views; depth camera for rows and obstacles.
   - key: probe
-    name: Soil probe
-    spec: Pushes 7–12 cm into the soil at each stop. NIR through a sapphire window plus ion-selective nitrate and pH sensors; one reading in under 40 s.
+    name: Soil probe module
+    spec: Three tools on one carriage push 7.5 cm into the soil at each stop. One reading in under 40 s.
     pop:
       title: Soil probe module
+      also: [stage, nir, ise, teros]
       lines:
-      - '**Linear actuator** drives the probe **7–12 cm** into the soil at each GPS-tagged stop.'
-      - '**NIR spectrometer** reads through a **sapphire window** at the tip: organic matter, carbon, total nitrogen and texture.'
-      - '**Ion-selective sensors** on the shaft: plant-available **nitrate** and **pH**.'
-      - '**TEROS 12** sensor: moisture, conductivity and temperature.'
-      - 'One reading in **under 40 s**. The NIR spectrum and moisture correct the ion readings for each soil type.'
+      - '**Ball-screw stage** with a closed-loop motor drives one carriage; a **load cell** logs every push, capped at **900 N**.'
+      - 'Sits in a **well at the balance point**, so the rover''s weight holds the probes down.'
+      - '**NIR probe, 12 mm:** sapphire window in a steel bezel on a **45° bevelled tip**, so soil slides across it. Fibers carry light from a lamp and back to the spectrometer on the carriage. Reads organic matter, carbon, total nitrogen and texture.'
+      - '**Electrode probe, 12 mm:** ion-selective tips for **nitrate** and **pH**, recessed behind a slotted steel crown that takes stone hits.'
+      - '**TEROS 12:** moisture, conductivity and temperature in the top 5.5 cm.'
+      - 'Probes reach **7.5 cm**, the middle of the 0–15 cm fertility layer. One reading in **under 40 s**.'
   - key: cam
     name: Front camera window
     spec: Forward view while driving, for crop vigor, stand count and canopy stress.
+  - key: stage
+    name: Ball-screw stage and load cell
+    spec: Closed-loop motor turns the screw; the load cell logs push force and stops at 900 N.
+  - key: nir
+    name: NIR probe and spectrometer
+    spec: 12 mm probe, sapphire window on a 45° bevelled tip; fibers to the spectrometer and lamp on the carriage.
+  - key: ise
+    name: Ion-selective electrode probe
+    spec: 12 mm probe; nitrate and pH tips behind a slotted steel crown.
+  - key: teros
+    name: TEROS 12
+    spec: Moisture, conductivity and temperature, needles in the top 5.5 cm.
   notes:
   - DIMENSIONS IN ( ) ARE REFERENCE ONLY. CONFIRM AGAINST THE SOLIDWORKS MODEL.
-  - BAY SHOWN WITH THE SOIL-PROBE MODULE. PRESS DEPLOY PROBE TO RUN ONE READING.
+  - 'DETAIL C IS THE SOIL-PROBE MODULE, CURRENT DESIGN. SCROLL OR PRESS DEPLOY PROBE TO RUN ONE READING.'
   - CO-FOUNDED AT YALE WITH TONY GAO AND HUNTER YANG, 2026.
 - id: profile
   nav: Profile
