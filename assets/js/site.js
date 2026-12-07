@@ -822,7 +822,7 @@
 
   // 8a. Parts lists: hover a part (in the list or the drawing) to light it up; click to pin.
   $$('[data-sheet]').forEach(function (sheet) {
-    var callout = $('[data-callout]', sheet), pinned = null;
+    var callout = $('[data-callout]', sheet), pinned = null, hov = null, auto = null;
     var buttons = $$('.bp-part', sheet);
     function show(key) {
       $$('.pt[data-part]', sheet).forEach(function (g) { g.classList.toggle('on', g.getAttribute('data-part') === key); });
@@ -834,18 +834,19 @@
       $('.bp-callout-s', callout).textContent = b ? b.getAttribute('data-spec') : callout.getAttribute('data-s');
     }
     sheet.pin = function (key) { pinned = key; show(key); };
+    sheet.autoShow = function (key) { auto = key; if (!pinned && !hov) show(key); };
     buttons.forEach(function (b) {
       var k = b.getAttribute('data-part');
-      b.addEventListener('mouseenter', function () { show(k); });
-      b.addEventListener('focus', function () { show(k); });
-      b.addEventListener('mouseleave', function () { show(pinned); });
-      b.addEventListener('blur', function () { show(pinned); });
+      b.addEventListener('mouseenter', function () { hov = k; show(k); });
+      b.addEventListener('focus', function () { hov = k; show(k); });
+      b.addEventListener('mouseleave', function () { hov = null; show(pinned || auto); });
+      b.addEventListener('blur', function () { hov = null; show(pinned || auto); });
       b.addEventListener('click', function () { pinned = pinned === k ? null : k; show(pinned || k); });
     });
     $$('.pt[data-part]', sheet).forEach(function (g) {
       var k = g.getAttribute('data-part');
-      g.addEventListener('mouseenter', function () { show(k); });
-      g.addEventListener('mouseleave', function () { show(pinned); });
+      g.addEventListener('mouseenter', function () { hov = k; show(k); });
+      g.addEventListener('mouseleave', function () { hov = null; show(pinned || auto); });
       g.addEventListener('click', function () { pinned = pinned === k ? null : k; show(pinned || k); });
     });
   });
@@ -1271,5 +1272,62 @@
     else if (e.key === 'ArrowLeft') show(idx - 1);
     else if (e.key === 'ArrowRight') show(idx + 1);
   }, true);
+})();
+
+// ═════════════════════════════════════════════════════════════
+// 11. Scroll: each drawing plots itself as its sheet comes in (--d on the
+//     svg, --o per line = how far along the plotter has to be before that
+//     line starts); --p on the sheet = how far you have read, for the
+//     dimension line between the columns; the callout steps through the
+//     parts as you read (unless one is hovered or pinned).
+// ═════════════════════════════════════════════════════════════
+(function () {
+  var sheets = Array.prototype.slice.call(document.querySelectorAll('[data-sheet]'));
+  if (!sheets.length) return;
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var MM = 25.4 / 96, running = false;
+  function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function prepare(svg) {
+    var vb = svg.viewBox.baseVal;
+    svg.querySelectorAll('line, path, rect, circle, ellipse, polygon, polyline, text').forEach(function (e) {
+      if (e.matches('.hit')) return;
+      if (e.matches('.ln, .th, .dm, .lead') && e.tagName.toLowerCase() !== 'text') e.setAttribute('pathLength', '1');
+      var b = null; try { b = e.getBBox(); } catch (x) {}
+      var o = b && vb && vb.width ? ((b.x + b.width / 2 - vb.x) / vb.width) * .55 + ((b.y - vb.y) / vb.height) * .12 : 0;
+      e.style.setProperty('--o', Math.max(0, o).toFixed(3));
+    });
+    svg.style.setProperty('--d', '0');
+    svg.setAttribute('data-draw', '');
+  }
+  var items = sheets.map(function (sh) {
+    var svg = sh.querySelector('.bp-svg');
+    if (svg && !reduce) prepare(svg);
+    var keys = Array.prototype.map.call(sh.querySelectorAll('.bp-part'), function (b) { return b.getAttribute('data-part'); });
+    return { sh: sh, svg: svg, shown: reduce ? 1 : 0, keys: keys, last: null, meter: sh.querySelector('[data-meter]') };
+  });
+  function frame() {
+    var H = window.innerHeight, busy = false;
+    items.forEach(function (it) {
+      var r = it.sh.getBoundingClientRect();
+      if (it.svg && !reduce) {
+        var target = clamp((H - r.top) / (H * .85));
+        it.shown += (target - it.shown) * .07;
+        if (Math.abs(target - it.shown) < .002) it.shown = target; else busy = true;
+        it.svg.style.setProperty('--d', it.shown.toFixed(3));
+      }
+      var read = Math.max(0, H * .45 - r.top), p = clamp(read / Math.max(1, r.height - H * .3));
+      it.sh.style.setProperty('--p', p.toFixed(4));
+      if (it.meter) it.meter.textContent = '(' + Math.round(Math.min(read, r.height) * MM) + ') READ';
+      if (it.keys.length && it.sh.autoShow && p > .02 && p < .999) {
+        var k = it.keys[Math.min(it.keys.length - 1, Math.floor(p * it.keys.length))];
+        if (k !== it.last) { it.last = k; it.sh.autoShow(k); }
+      }
+    });
+    if (busy) requestAnimationFrame(frame); else running = false;
+  }
+  function kick() { if (!running) { running = true; requestAnimationFrame(frame); } }
+  window.addEventListener('scroll', kick, { passive: true });
+  window.addEventListener('resize', kick);
+  kick();
 })();
 

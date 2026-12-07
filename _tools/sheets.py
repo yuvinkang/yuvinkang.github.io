@@ -79,14 +79,14 @@ def notes(sid, w, h, y=0):
     like a 1960s presentation blueprint. Text = part name + spec from _data/sheets.yml."""
     import textwrap, html
     parts = {p['key']: p for p in SHEETS.get(sid, {}).get('parts', [])}
-    M, NW, LH, GAP = 250, 214, 13.5, 14
+    M, NW, LH, GAP = 170, 156, 18, 10
     out, top, bottom = '', y, y + h
     for side in ('L', 'R'):
         items = sorted([a for a in ANCH if (a['x'] < w / 2) == (side == 'L') and a['key'] in parts], key=lambda a: a['y'])
         blocks, prev = [], -1e9
         for a in items:
             p = parts[a['key']]
-            lines = textwrap.wrap((p['name'] + '. ' + p['spec']).upper(), 31)
+            lines = textwrap.wrap(p['name'].upper(), 17)
             hgt = len(lines) * LH
             y0 = max(a['y'] - hgt / 2, prev + GAP)
             blocks.append([a, lines, y0, hgt]); prev = y0 + hgt
@@ -94,11 +94,11 @@ def notes(sid, w, h, y=0):
             shift = min(prev - (y + h - 4), blocks[0][2] - (y + 4)) if blocks[0][2] > y + 4 else 0
             for bl in blocks: bl[2] -= shift
         for a, lines, y0, hgt in blocks:
-            tx = -M + 6 if side == 'L' else w + 36
+            tx = -M + 4 if side == 'L' else w + 16
             lx = tx + NW + 4 if side == 'L' else tx - 8
-            ly = y0 + 9
+            ly = y0 + 8
             fol = f' data-follow="{a["follow"]}" data-ax="{f(a["x"])}" data-ay="{f(a["y"])}" data-key="{a["key"]}"' if a['follow'] else ''
-            t = ''.join(f'<tspan x="{f(tx)}" y="{f(y0 + 10 + i * LH)}">{html.escape(l)}</tspan>' for i, l in enumerate(lines))
+            t = ''.join(f'<tspan x="{f(tx)}" y="{f(y0 + 13 + i * LH)}">{html.escape(l)}</tspan>' for i, l in enumerate(lines))
             ax = a['x'] + (-60 * 0.3 if a['follow'] == 'car' else 0)   # the carriage starts at X = -60
             out += (f'<g class="pt nt-g" data-part="{a["key"]}"><text class="nt">{t}</text>'
                     f'<line class="lead"{fol} x1="{f(lx)}" y1="{f(ly)}" x2="{f(ax)}" y2="{f(a["y"])}"/>'
@@ -108,8 +108,12 @@ def notes(sid, w, h, y=0):
 
 def cross(x, y, r): return L(x - r, y, x + r, y, 'cl') + L(x, y - r, x, y + r, 'cl')
 
+NOTES = True    # True puts each part's name in the side margins on a leader line (the Dec 2026 Imperial layout)
+
 def svg(vb, body, label, extra='', sid=None):
-    if sid:
+    if sid and not NOTES:
+        ANCH.clear()
+    elif sid:
         x, y, w, h = map(float, vb.split())
         nb, box = notes(sid, w, h, y)
         body += nb
