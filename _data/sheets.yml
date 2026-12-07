@@ -6,6 +6,7 @@
 #   drawing / scale   what the title block says
 #   callout  what the box shows before anything is hovered
 #   parts    the numbered parts list. Each key must match a part in the drawing; edit name and spec freely.
+#            pop (optional): a title and lines (**bold** works) shown in a box when the part is hovered
 #   notes    numbered notes in the title block
 - id: cover
   nav: Cover
@@ -23,20 +24,28 @@
     name: Base rover chassis
     spec: 'Drive, power and navigation: RTK GPS for centimeter-level navigation and a 24 V battery.'
   - key: bay
-    name: Swappable side-bay module
-    spec: One platform for every crop and season. Pick a module above to swap what the bay carries.
+    name: Side-bay module
+    spec: Module bay on the base rover; shown with the soil-probe module.
   - key: mast
     name: Sensor mast and RTK GPS
     spec: Top sensor housing for navigation and crop views; depth camera for rows and obstacles.
   - key: probe
-    name: Soil probe actuator
-    spec: A linear actuator pushes moisture, pH and nitrate sensors into the ground at every stop.
+    name: Soil probe
+    spec: Pushes 7–12 cm into the soil at each stop. NIR through a sapphire window plus ion-selective nitrate and pH sensors; one reading in under 40 s.
+    pop:
+      title: Soil probe module
+      lines:
+      - '**Linear actuator** drives the probe **7–12 cm** into the soil at each GPS-tagged stop.'
+      - '**NIR spectrometer** reads through a **sapphire window** at the tip: organic matter, carbon, total nitrogen and texture.'
+      - '**Ion-selective sensors** on the shaft: plant-available **nitrate** and **pH**.'
+      - '**TEROS 12** sensor: moisture, conductivity and temperature.'
+      - 'One reading in **under 40 s**. The NIR spectrum and moisture correct the ion readings for each soil type.'
   - key: cam
     name: Front camera window
     spec: Forward view while driving, for crop vigor, stand count and canopy stress.
   notes:
   - DIMENSIONS IN ( ) ARE REFERENCE ONLY. CONFIRM AGAINST THE SOLIDWORKS MODEL.
-  - SIDE-BAY MODULES ARE INTERCHANGEABLE; BAY SHOWN WITH SELECTED MODULE.
+  - BAY SHOWN WITH THE SOIL-PROBE MODULE. PRESS DEPLOY PROBE TO RUN ONE READING.
   - CO-FOUNDED AT YALE WITH TONY GAO AND HUNTER YANG, 2026.
 - id: profile
   nav: Profile
