@@ -1774,3 +1774,29 @@ html {
   .im-stick .bp-pn { white-space: normal; font-weight: 500; margin-right: 6px; text-transform: uppercase; letter-spacing: .08em; font-size: 11.5px; }
   .im-stick .bp-ps { display: inline; }
 }
+
+/* Quieter drawing column (Dec 2026, owner: "too many buttons"): part names sit in
+   the drawing on leader lines; no parts chips or callout box on desktop; the
+   controls are one small line of text toggles under the drawing. */
+.im-sheet { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.im-meter { left: 50%; }
+.bp-svg .nt { font: 400 15px var(--hand); font-style: normal; letter-spacing: .08em; fill: rgba(240, 238, 255, .78); }
+.bp-svg .lead { stroke: rgba(240, 238, 255, .45); stroke-width: .8; }
+.im-stick .im-dwg { border: 0; }
+.im-stick .im-dwg .bp-svg { max-height: 62vh; }
+.im-stick .im-callout, .im-stick .im-parts { display: none; }
+.im-stick .im-ctl { order: 2; display: flex; flex-flow: row wrap; gap: 4px 18px; opacity: .8; transition: opacity .2s; }
+.im-stick .im-ctl:hover, .im-stick .im-ctl:focus-within { opacity: 1; }
+.im-stick .im-ctl .bp-ctl { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 2px 6px; }
+.im-stick .im-ctl .bp-ctl-label { font-size: 9.5px; letter-spacing: .14em; margin: 0; }
+.im-stick .im-ctl .bp-ctl-label::after { content: ":"; }
+.im-stick .im-ctl .bp-chips { display: flex; flex-wrap: wrap; gap: 0 2px; }
+.im-stick .im-ctl .chip { min-height: 0; padding: 3px 6px; border: 0; background: none; font-size: 10px; letter-spacing: .1em; color: var(--faint); box-shadow: none; }
+.im-stick .im-ctl .chip:hover { color: var(--text); background: none; }
+.im-stick .im-ctl .chip[aria-pressed="true"] { color: var(--bp-hi); background: none; text-decoration: underline; text-underline-offset: 4px; }
+.im-stick .im-ctl input[type=range] { height: 22px; width: 160px; }
+.im-stick .im-ctl .fx-l { display: none; }
+@media (max-width: 1000px) {
+  .im-stick .im-parts { display: flex; }
+  .bp-svg .nt-g { display: none; }
+}
