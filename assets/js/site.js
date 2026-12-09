@@ -873,23 +873,27 @@
       pin(b, 'bay');
     });
   });
-  // cover: soil probe — the shaft drives into the soil, then the NIR window and
-  // ion-selective bands read (CSS: .rv-on moves #rv-shaft, .rv-read runs the waves and ions)
-  var rvT = 0;
+  // cover: soil probe. --rv on the svg (0 = up, 1 = in the soil) moves #rv-shaft and #rv-car;
+  // .rv-read runs the NIR waves, ions and labels. Scroll sets it (section 11); the button tweens it.
+  window.BP = window.BP || {};
+  BP.rv = function (t) {
+    var svg = $('#rv-car') && $('#rv-car').ownerSVGElement; if (!svg) return;
+    svg.style.setProperty('--rv', t.toFixed(3));
+    svg.classList.toggle('rv-read', t > .985);
+    ctl('rv-probe').forEach(function (b) { b.setAttribute('aria-pressed', t > .5 ? 'true' : 'false'); b.textContent = t > .5 ? 'Retract probe' : 'Deploy probe'; });
+    cad.forEach(function (c) { if (c.state.probe !== t > .5) { c.state.probe = t > .5; c.draw(); } });
+  };
+  var rvNow = 0, rvAnim = 0;
+  BP.rvSet = function (t) { rvNow = t; BP.rv(t); };
   ctl('rv-probe').forEach(function (b) {
     b.addEventListener('click', function () {
-      var on = b.getAttribute('aria-pressed') !== 'true', svg = $('#rv-shaft') && $('#rv-shaft').ownerSVGElement;
-      b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      b.textContent = on ? 'Retract probe' : 'Deploy probe';
-      var dep = $('#rv-depth');
-      clearTimeout(rvT);
-      if (svg) {
-        svg.classList.toggle('rv-on', on);
-        if (!on) svg.classList.remove('rv-read');
-        else rvT = setTimeout(function () { svg.classList.add('rv-read'); }, 1300);
-      }
-      if (dep) dep.style.display = on ? '' : 'none';
-      cad.forEach(function (c) { c.state.probe = on; c.draw(); });
+      var from = rvNow, to = b.getAttribute('aria-pressed') === 'true' ? 0 : 1, t0 = performance.now();
+      cancelAnimationFrame(rvAnim);
+      (function step(now) {
+        var k = Math.min(1, (now - t0) / 1300), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        BP.rvSet(from + (to - from) * e);
+        if (k < 1) rvAnim = requestAnimationFrame(step);
+      })(t0);
       pin(b, 'probe');
     });
   });
@@ -936,8 +940,28 @@
     });
   });
   drawGG();
+  BP.gg = function (shelf, psi, apical) {
+    if (gg.shelf === shelf && gg.psi === psi && gg.apical === apical) return;
+    gg.shelf = shelf; gg.psi = psi; gg.apical = apical;
+    shelfBtns.forEach(function (b) { b.setAttribute('aria-pressed', +b.getAttribute('data-v') === shelf ? 'true' : 'false'); });
+    psiBtns.forEach(function (b) { b.setAttribute('aria-pressed', +b.getAttribute('data-v') === psi ? 'true' : 'false'); });
+    ctl('gg-flip').forEach(function (b) { b.setAttribute('aria-pressed', apical ? 'false' : 'true'); b.textContent = apical ? 'Flip: basal side up' : 'Flip: apical side up'; });
+    drawGG();
+  };
   // experience: exploded / assembled electrode
   var elBtns = ctl('el-view');
+  // t: 0 = exploded, 1 = assembled (section 11 drives it from scroll)
+  BP.el = function (t) {
+    $$('[data-el] [data-off]').forEach(function (g) { g.setAttribute('transform', 'translate(0 ' + (t * g.getAttribute('data-off')).toFixed(1) + ')'); });
+    $$('[data-el] .lead[data-follow="off"]').forEach(function (l) {
+      var g = $('[data-el] [data-off][data-part="' + l.getAttribute('data-key') + '"]'), off = g ? t * g.getAttribute('data-off') : 0;
+      l.setAttribute('y2', (+l.getAttribute('data-ay') + off).toFixed(1)); var d = l.nextElementSibling; if (d) d.setAttribute('cy', l.getAttribute('y2'));
+    });
+    var as = t > .99, a = $('#el-assy'); if (a) a.style.display = as ? 'none' : '';
+    var svgEl = $('[data-el]'); if (svgEl) svgEl.classList.toggle('is-as', as);
+    var l = $('#el-lab'); if (l) l.textContent = (as ? 'ASSEMBLED' : 'EXPLODED') + ' SECTION  ·  SCALE NTS';
+    elBtns.forEach(function (b) { b.setAttribute('aria-pressed', (b.getAttribute('data-v') === 'ex') !== as ? 'true' : 'false'); });
+  };
   elBtns.forEach(function (b) {
     b.addEventListener('click', function () {
       press(elBtns, b);
@@ -972,6 +996,12 @@
     });
   });
   var day = 1;
+  BP.dp = function (d) {
+    if (d === day) return; day = d;
+    $$('.dp-rot').forEach(function (g) { g.setAttribute('transform', 'rotate(' + ((day - 1) * 360 / 28).toFixed(2) + ' ' + g.getAttribute('data-cx') + ' ' + g.getAttribute('data-cy') + ')'); });
+    var e = $('#dp-day'); if (e) e.textContent = 'DAY ' + day;
+    var s = $('#dp-step'); if (s) s.textContent = 'STEP ' + Math.ceil(day / 7) + ' OF 4';
+  };
   ctl('dp-press').forEach(function (b) {
     b.addEventListener('click', function () {
       day = day % 28 + 1;
@@ -995,6 +1025,13 @@
     $$('.bs-str').forEach(function (s) { s.classList.toggle('on', s.getAttribute('data-n') === n); });
     $$('button[data-pluck]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-pluck') === n ? 'true' : 'false'); });
   }
+  // scroll strums the strings silently (sound only on click)
+  BP.bs = function (n) {
+    $$('.bs-str').forEach(function (s) {
+      var on = s.getAttribute('data-n') === n; s.classList.toggle('on', on);
+      if (on) { s.classList.remove('vib'); void s.getBBox(); s.classList.add('vib'); }
+    });
+  };
   $$('[data-pluck]').forEach(function (el) {
     el.addEventListener('click', function () { pluck(el.getAttribute('data-pluck'), +el.getAttribute('data-hz')); pin(el, 'strings'); });
   });
@@ -1325,6 +1362,30 @@
     if (chRange) chRange.value = x;
     if (turn) { var cx = +turn.getAttribute('data-cx'); turn.setAttribute('transform', 'translate(' + cx + ' 0) scale(' + (Math.abs(sx) < .04 ? .04 * (sx < 0 ? -1 : 1) : sx).toFixed(3) + ' 1) translate(' + (-cx) + ' 0)'); }
   }
+  // every other drawing moves with the scroll too (p = 0…1 through its sheet)
+  function sm(t) { t = clamp(t); return t * t * (3 - 2 * t); }
+  var SCENES = {
+    top: function () { if (BP.rvSet) BP.rvSet(sm((window.scrollY - 40) / 380)); },
+    profile: function (p, it) {
+      var a = window.scrollY * .012, sx = Math.cos(a);
+      it.sh.querySelectorAll('.br-bl').forEach(function (g, i) {
+        var k = Math.cos(a + i * .9);
+        g.setAttribute('transform', 'translate(400 0) scale(' + (Math.abs(k) < .05 ? (k < 0 ? -.05 : .05) : k).toFixed(3) + ' 1) translate(-400 0)');
+      });
+      var m = (window.scrollY * .004) % 1;
+      it.sh.querySelectorAll('.br-bub').forEach(function (g, i) {
+        var q = (m + i * .5) % 1;
+        g.setAttribute('transform', 'translate(0 ' + (-q * 190).toFixed(1) + ')'); g.style.opacity = (q < .15 ? q / .15 : 1 - (q - .15) / .85).toFixed(2);
+      });
+    },
+    research: function (p) { if (BP.gg) BP.gg(Math.min(3, Math.floor(clamp(p / .6) * 4)), p < .72 ? 1100 : 1350, p < .86); },
+    experience: function (p) { if (BP.el) BP.el(sm((p - .08) / .45)); },
+    projects: function (p) { if (BP.dp) BP.dp(1 + Math.min(27, Math.floor(clamp(p) * 28))); },
+    personal: function (p, it) {
+      var n = ['E', 'A', 'D', 'G'][Math.min(3, Math.floor(clamp((p - .05) / .8) * 4))];
+      if (p > .05 && n !== it.str) { it.str = n; BP.bs && BP.bs(n); }
+    }
+  };
   function frame() {
     var H = window.innerHeight, busy = false;
     items.forEach(function (it) {
@@ -1339,6 +1400,7 @@
       it.sh.style.setProperty('--p', p.toFixed(4));
       if (it.meter) it.meter.textContent = '(' + Math.round(Math.min(read, r.height) * MM) + ') READ';
       if (it.chair) chairScroll(p);
+      var sc = SCENES[it.sh.id]; if (sc && window.BP) sc(p, it);
       if (it.keys.length && it.sh.autoShow && p > .02 && p < .999) {
         var k = it.keys[Math.min(it.keys.length - 1, Math.floor(p * it.keys.length))];
         if (k !== it.last) { it.last = k; it.sh.autoShow(k); }
@@ -1354,32 +1416,32 @@
 
 // ═════════════════════════════════════════════════════════════
 // 12. Part pop-outs: a part with `pop:` in _data/sheets.yml gets a box
-//     (.bp-pop[data-pop=key], rendered in drawing-set.html) that opens beside
-//     the part while it is hovered or focused in the drawing.
+//     (.bp-pop[data-pop="key also…"], rendered in drawing-set.html) that opens
+//     beside whichever of those parts is hovered or tapped in the drawing.
 // ═════════════════════════════════════════════════════════════
 (function () {
   document.querySelectorAll('.bp-pop[data-pop]').forEach(function (pop) {
-    var dwg = pop.closest('.im-dwg'), key = pop.getAttribute('data-pop'), hide = 0;
+    var dwg = pop.closest('.im-dwg'), hide = 0;
     if (!dwg) return;
-    var targets = dwg.querySelectorAll('.bp-svg [data-part="' + key + '"]');
-    function place() {
-      var box = dwg.getBoundingClientRect(), r = null;
-      targets.forEach(function (t) { if (!t.classList.contains('nt-g')) { var q = t.getBoundingClientRect(); if (q.width) r = q; } });
-      if (!r) return;
+    var targets = [];
+    pop.getAttribute('data-pop').split(/\s+/).forEach(function (k) {
+      dwg.querySelectorAll('.bp-svg [data-part="' + k + '"]').forEach(function (t) { targets.push(t); });
+    });
+    function place(t) {
+      var box = dwg.getBoundingClientRect(), r = t.getBoundingClientRect();
       var w = pop.offsetWidth, h = pop.offsetHeight, x = r.right - box.left + 14, y = r.top - box.top + r.height / 2 - h / 2;
       if (x + w > box.width) x = r.left - box.left - w - 14;
-      pop.style.left = Math.max(0, x) + 'px';
+      if (x < 0) x = Math.max(0, Math.min(box.width - w, r.left - box.left));
+      pop.style.left = x + 'px';
       pop.style.top = Math.max(0, Math.min(y, box.height - h)) + 'px';
     }
-    function open() { clearTimeout(hide); place(); pop.classList.add('is-open'); }
+    function open(e) { clearTimeout(hide); place(e.currentTarget); pop.classList.add('is-open'); }
     function close() { hide = setTimeout(function () { pop.classList.remove('is-open'); }, 160); }
     targets.forEach(function (t) {
-      t.addEventListener('mouseenter', open); t.addEventListener('mouseleave', close);
-      t.addEventListener('click', open);
+      t.addEventListener('mouseenter', open); t.addEventListener('mouseleave', close); t.addEventListener('click', open);
     });
     pop.addEventListener('mouseenter', function () { clearTimeout(hide); });
     pop.addEventListener('mouseleave', close);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') pop.classList.remove('is-open'); });
   });
 })();
-

@@ -1801,9 +1801,10 @@ html {
   .bp-svg .nt-g { display: none; }
 }
 
-/* cover soil probe: drive in, then read (site.js toggles .rv-on, then .rv-read) */
-#rv-shaft { transition: transform 1.2s cubic-bezier(.55, 0, .25, 1); }
-.rv-on #rv-shaft { transform: translateY(62px); }
+/* cover soil probe: --rv (0 up … 1 in the soil) from site.js; .rv-read once the tools are in */
+#rv-shaft { transform: translateY(calc(var(--rv, 0) * 46px)); }
+#rv-car { transform: translateY(calc(var(--rv, 0) * 88px)); }
+.bp-svg .rv-dim { opacity: var(--rv, 0); }
 .bp-svg .rv-sense { opacity: 0; transition: opacity .3s; pointer-events: none; }
 .rv-read .rv-sense { opacity: 1; }
 .bp-svg .nir { fill: none; stroke: var(--bp-hi); stroke-width: 1; stroke-dasharray: 3 2; opacity: 0; }
@@ -1816,6 +1817,9 @@ html {
 .bp-svg .rv-rd { fill: var(--bp-hi); letter-spacing: .08em; }
 .rv-read .rv-rd-t { animation: rv-blink 1.1s steps(2) infinite; }
 @keyframes rv-blink { 50% { opacity: .35; } }
+/* bass: a string strummed by the scroll shivers */
+.bp-svg .bs-str.vib { animation: bs-vib .07s 9 alternate ease-in-out; }
+@keyframes bs-vib { from { transform: translateX(-1.4px); } to { transform: translateX(1.4px); } }
 
 /* part pop-out (site.js 12) */
 .im-dwg { position: relative; }
